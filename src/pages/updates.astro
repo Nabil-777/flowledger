@@ -1,0 +1,133 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PriceAlertForm from '../components/PriceAlertForm';
+import {
+  DATA_UPDATED_AT,
+  formatCompactNumber,
+  getAllTools,
+  getEcosystemUpdates,
+} from '../lib/data';
+
+const updates = getEcosystemUpdates();
+const ossTools = getAllTools()
+  .filter((t) => t.github !== null)
+  .filter((t, idx, arr) => arr.findIndex((x) => x.github?.repo === t.github?.repo) === idx);
+---
+
+<BaseLayout
+  title="Automation Release & Pricing Change Radar"
+  description="Automated feed of open-source workflow releases (n8n, Dify, Activepieces, Windmill, Pipedream) and vendor pricing checks."
+>
+  <section class="max-w-3xl">
+    <h1 class="text-3xl font-bold tracking-tight text-ink">
+      Ecosystem release & pricing radar
+    </h1>
+    <p class="mt-2 text-base text-ink-muted">
+      Updated automatically on a weekly schedule by querying official GitHub release APIs and monitoring vendor pricing pages for structural changes. Last sync: <time datetime={DATA_UPDATED_AT} class="font-mono text-ink">{DATA_UPDATED_AT}</time>.
+    </p>
+  </section>
+
+  {/* Open-source repository telemetry */}
+  <section class="mt-8">
+    <h2 class="text-lg font-semibold text-ink">Tracked open-source repositories</h2>
+    <div class="mt-3 overflow-hidden rounded-lg border border-line bg-surface">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="border-b border-line bg-slate-50 text-xs font-medium text-ink-muted">
+            <tr>
+              <th class="px-4 py-3 sm:px-6">Platform & repo</th>
+              <th class="px-4 py-3 text-right">Stars</th>
+              <th class="px-4 py-3 text-right">Forks</th>
+              <th class="px-4 py-3 text-right">Latest release</th>
+              <th class="px-4 py-3 text-right sm:px-6">Release date</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line text-xs sm:text-sm">
+            {ossTools.map((tool) => (
+              <tr class="hover:bg-slate-50/60">
+                <td class="px-4 py-3.5 sm:px-6">
+                  <a href={`/tools/${tool.slug}`} class="font-semibold text-ink hover:text-accent">
+                    {tool.name}
+                  </a>
+                  <a
+                    href={`https://github.com/${tool.github!.repo}`}
+                    target="_blank"
+                    rel="nofollow noopener noreferrer"
+                    class="ml-2 font-mono text-xs text-ink-muted hover:text-ink"
+                  >
+                    {tool.github!.repo}
+                  </a>
+                </td>
+                <td class="px-4 py-3.5 text-right font-mono tabular-nums text-ink">
+                  {formatCompactNumber(tool.github!.stars)}
+                </td>
+                <td class="px-4 py-3.5 text-right font-mono tabular-nums text-ink-muted">
+                  {formatCompactNumber(tool.github!.forks)}
+                </td>
+                <td class="px-4 py-3.5 text-right font-mono text-xs text-accent">
+                  {tool.github!.latestRelease ?? 'Rolling'}
+                </td>
+                <td class="px-4 py-3.5 text-right font-mono text-xs text-ink-muted sm:px-6">
+                  {tool.github!.latestReleaseDate ?? '—'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {/* Chronological changelog feed */}
+  <section class="mt-10">
+    <h2 class="text-lg font-semibold text-ink">Recent releases & pricing checks</h2>
+    <div class="mt-3 divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
+      {updates.map((item) => (
+        <article class="px-4 py-4 sm:px-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span
+                class:list={[
+                  'rounded px-2 py-0.5 font-medium',
+                  item.type === 'release'
+                    ? 'bg-teal-50 text-accent'
+                    : item.type === 'pricing-watch'
+                      ? 'bg-amber-50 text-amber-800'
+                      : 'bg-slate-100 text-ink-muted',
+                ]}
+              >
+                {item.type === 'release'
+                  ? 'GitHub release'
+                  : item.type === 'pricing-watch'
+                    ? 'Pricing watch'
+                    : 'Ecosystem'}
+              </span>
+              <a href={`/tools/${item.toolSlug}`} class="font-semibold text-ink hover:text-accent">
+                {item.toolName}
+              </a>
+            </div>
+            <time datetime={item.date} class="font-mono text-ink-muted">{item.date}</time>
+          </div>
+
+          <h3 class="mt-2 text-base font-semibold text-ink">
+            <a
+              href={item.url}
+              target="_blank"
+              rel="nofollow noopener noreferrer"
+              class="hover:text-accent"
+            >
+              {item.title}
+            </a>
+          </h3>
+          <p class="mt-1 max-w-3xl text-sm leading-relaxed text-ink-muted">
+            {item.summary}
+          </p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <div class="mt-10">
+    <PriceAlertForm client:visible />
+  </div>
+</BaseLayout>

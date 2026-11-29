@@ -1,0 +1,1023 @@
+{
+  "updatedAt": "2026-11-29",
+  "tools": [
+    {
+      "slug": "zapier",
+      "name": "Zapier",
+      "shortName": "Zapier",
+      "tagline": "Largest SaaS connector catalog with per-action task billing",
+      "category": "classic-saas",
+      "website": "https://zapier.com",
+      "pricingUrl": "https://zapier.com/pricing",
+      "affiliateUrl": "https://zapier.com/pricing",
+      "affiliateCta": "View Zapier plans",
+      "affiliateProgram": {
+        "hasProgram": false,
+        "commissionNote": "Direct benchmark reference; monetize switchers via Make, n8n, Activepieces, and VPS partners.",
+        "isPartnerLink": false
+      },
+      "openSource": false,
+      "selfHostable": false,
+      "licenseType": "Proprietary SaaS",
+      "integrationsCount": "7,000+",
+      "hasFreePlan": true,
+      "freeTierSummary": "100 tasks/mo (2-step Zaps only; multi-step requires paid plan)",
+      "aiCapabilities": {
+        "nativeAgents": true,
+        "byokLlm": true,
+        "mcpSupport": true,
+        "humanInTheLoop": true,
+        "codeSteps": true
+      },
+      "billing": {
+        "model": "per_action_task",
+        "unitLabel": "Tasks",
+        "unitExplanation": "Each successful action step after the trigger counts as 1 task. Triggers, filters, and built-in formatters do not consume tasks, but Free plans cap workflows at 2 steps.",
+        "pricingVerifiedAt": "2026-11-29",
+        "aiMultiplier": 1,
+        "tiers": [
+          {
+            "name": "Free",
+            "includedUnits": 100,
+            "monthlyPrice": 0,
+            "annualPrice": 0,
+            "maxSteps": 2,
+            "notes": "2-step Zaps only (1 trigger + 1 action)"
+          },
+          {
+            "name": "Professional 750",
+            "includedUnits": 750,
+            "monthlyPrice": 29.99,
+            "annualPrice": 19.99
+          },
+          {
+            "name": "Professional 2K",
+            "includedUnits": 2000,
+            "monthlyPrice": 73.5,
+            "annualPrice": 49
+          },
+          {
+            "name": "Professional 5K",
+            "includedUnits": 5000,
+            "monthlyPrice": 133.5,
+            "annualPrice": 89
+          },
+          {
+            "name": "Professional 10K",
+            "includedUnits": 10000,
+            "monthlyPrice": 193.5,
+            "annualPrice": 129
+          },
+          {
+            "name": "Professional 20K",
+            "includedUnits": 20000,
+            "monthlyPrice": 283.5,
+            "annualPrice": 189
+          },
+          {
+            "name": "Professional 50K",
+            "includedUnits": 50000,
+            "monthlyPrice": 508.5,
+            "annualPrice": 339
+          },
+          {
+            "name": "Professional 100K",
+            "includedUnits": 100000,
+            "monthlyPrice": 748.5,
+            "annualPrice": 499
+          },
+          {
+            "name": "Professional 200K+",
+            "includedUnits": 200000,
+            "monthlyPrice": 1198.5,
+            "annualPrice": 799,
+            "overagePer1k": 4.2
+          }
+        ]
+      },
+      "bestFor": [
+        "Non-technical teams connecting obscure SaaS apps fast",
+        "Low-volume workflows where engineering time costs more than subscription fees"
+      ],
+      "pros": [
+        "Unmatched 7,000+ native app directory with minimal setup friction",
+        "Triggers, paths, and built-in filters do not burn billable tasks",
+        "Mature reliability, tables, interfaces, and enterprise compliance"
+      ],
+      "cons": [
+        "Steep per-task pricing makes 5+ step workflows expensive at scale",
+        "Free plan blocks multi-step workflows (capped at 2 steps)",
+        "No self-hosting or data-residency control on standard plans"
+      ],
+      "hiddenCatch": "A 6-step workflow (1 trigger + 5 actions) running 5,000 times consumes 25,000 tasks—pushing you into the $339–$508/mo bracket.",
+      "github": null
+    },
+    {
+      "slug": "make",
+      "name": "Make",
+      "shortName": "Make",
+      "tagline": "Visual branching scenario builder billed per module credit",
+      "category": "classic-saas",
+      "website": "https://www.make.com",
+      "pricingUrl": "https://www.make.com/en/pricing",
+      "affiliateUrl": "https://www.make.com/en/register?pc=flowledger",
+      "affiliateCta": "Start free on Make",
+      "affiliateProgram": {
+        "hasProgram": true,
+        "commissionNote": "20% recurring affiliate commission for 24 months via PartnerStack.",
+        "isPartnerLink": true
+      },
+      "openSource": false,
+      "selfHostable": false,
+      "licenseType": "Proprietary SaaS",
+      "integrationsCount": "2,000+",
+      "hasFreePlan": true,
+      "freeTierSummary": "1,000 credits/mo with multi-step visual scenarios",
+      "aiCapabilities": {
+        "nativeAgents": true,
+        "byokLlm": true,
+        "mcpSupport": true,
+        "humanInTheLoop": false,
+        "codeSteps": false
+      },
+      "billing": {
+        "model": "per_module_credit",
+        "unitLabel": "Credits",
+        "unitExplanation": "Every module executed in a scenario—including triggers, iterators, and aggregators—typically consumes 1 credit. Much cheaper per unit than Zapier tasks.",
+        "pricingVerifiedAt": "2026-11-29",
+        "aiMultiplier": 1,
+        "tiers": [
+          {
+            "name": "Free",
+            "includedUnits": 1000,
+            "monthlyPrice": 0,
+            "annualPrice": 0
+          },
+          {
+            "name": "Core 10K",
+            "includedUnits": 10000,
+            "monthlyPrice": 10.59,
+            "annualPrice": 9
+          },
+          {
+            "name": "Core 20K",
+            "includedUnits": 20000,
+            "monthlyPrice": 18.82,
+            "annualPrice": 16
+          },
+          {
+            "name": "Core 40K",
+            "includedUnits": 40000,
+            "monthlyPrice": 34.12,
+            "annualPrice": 29
+          },
+          {
+            "name": "Core 80K",
+            "includedUnits": 80000,
+            "monthlyPrice": 62.35,
+            "annualPrice": 53
+          },
+          {
+            "name": "Core 150K",
+            "includedUnits": 150000,
+            "monthlyPrice": 116.47,
+            "annualPrice": 99
+          },
+          {
+            "name": "Core 300K",
+            "includedUnits": 300000,
+            "monthlyPrice": 211.76,
+            "annualPrice": 180
+          },
+          {
+            "name": "Core 500K+",
+            "includedUnits": 500000,
+            "monthlyPrice": 340,
+            "annualPrice": 289,
+            "overagePer1k": 0.65
+          }
+        ]
+      },
+      "bestFor": [
+        "Agencies and ops teams escaping Zapier bills without managing servers",
+        "Complex data mapping, branching routers, and visual array transformations"
+      ],
+      "pros": [
+        "Typically 5x–10x cheaper than Zapier for the same multi-step volume",
+        "Best-in-class visual canvas for routers, error handlers, and JSON transforms",
+        "Generous 1,000-credit free tier allows multi-step workflows"
+      ],
+      "cons": [
+        "Polling triggers and iterator loops consume credits on every check/item",
+        "No native self-hosting option or inline custom JavaScript/Python nodes on Core",
+        "Debugging deeply nested arrays can feel cramped at large scale"
+      ],
+      "hiddenCatch": "Polling triggers burn credits even on empty checks, and iterating through a 100-row array uses 100+ credits per run.",
+      "github": null
+    },
+    {
+      "slug": "n8n-cloud",
+      "name": "n8n Cloud",
+      "shortName": "n8n Cloud",
+      "tagline": "Managed fair-code workflow & AI agent engine billed per execution",
+      "category": "open-source",
+      "website": "https://n8n.io",
+      "pricingUrl": "https://n8n.io/pricing/",
+      "affiliateUrl": "https://n8n.io/pricing/?ref=flowledger",
+      "affiliateCta": "Try n8n Cloud",
+      "affiliateProgram": {
+        "hasProgram": true,
+        "commissionNote": "30% recurring affiliate commission on n8n Cloud subscriptions.",
+        "isPartnerLink": true
+      },
+      "openSource": true,
+      "selfHostable": true,
+      "licenseType": "Sustainable Use License (Fair-Code)",
+      "integrationsCount": "400+ native + HTTP/MCP",
+      "hasFreePlan": false,
+      "freeTierSummary": "14-day cloud trial (unlimited free use via Community self-hosting)",
+      "aiCapabilities": {
+        "nativeAgents": true,
+        "byokLlm": true,
+        "mcpSupport": true,
+        "humanInTheLoop": true,
+        "codeSteps": true
+      },
+      "billing": {
+        "model": "per_workflow_execution",
+        "unitLabel": "Executions",
+        "unitExplanation": "One complete workflow run equals 1 execution—whether it has 3 nodes or 50 AI agent loops. Multi-step workflows cost a fraction of per-task competitors.",
+        "pricingVerifiedAt": "2026-11-29",
+        "aiMultiplier": 1,
+        "tiers": [
+          {
+            "name": "Starter 2.5K",
+            "includedUnits": 2500,
+            "monthlyPrice": 26,
+            "annualPrice": 22,
+            "notes": "€24/mo monthly or €20/mo annual (~USD equiv.)"
+          },
+          {
+            "name": "Pro 10K",
+            "includedUnits": 10000,
+            "monthlyPrice": 65,
+            "annualPrice": 55,
+            "notes": "€60/mo monthly or €50/mo annual (~USD equiv.)"
+          },
+          {
+            "name": "Pro 50K",
+            "includedUnits": 50000,
+            "monthlyPrice": 150,
+            "annualPrice": 130,
+            "overagePer1k": 2.4
+          }
+        ]
+      },
+      "bestFor": [
+        "Multi-step AI agent pipelines with 8–30 nodes per run",
+        "Technical teams wanting managed hosting with an open escape hatch to self-host later"
+      ],
+      "pros": [
+        "Billed per full workflow execution—adding 15 extra steps adds $0 to your bill",
+        "First-class LangChain AI Agent nodes, memory, vector stores, and MCP tools",
+        "Full JavaScript and Python code nodes plus seamless export to self-hosted Docker"
+      ],
+      "cons": [
+        "No permanent free cloud tier (only a 14-day trial)",
+        "Steeper learning curve than Zapier for non-technical marketers",
+        "Smaller native app count than Zapier (relies on HTTP Request node for long-tail apps)"
+      ],
+      "hiddenCatch": "Pricing is invoiced in EUR (€20–€60+); USD estimates fluctuate slightly with FX rates, and each sub-workflow trigger counts if called independently.",
+      "github": {
+        "repo": "n8n-io/n8n",
+        "stars": 212423,
+        "forks": 61691,
+        "openIssues": 1312,
+        "latestRelease": "n8n@2.49.8",
+        "latestReleaseDate": "2026-11-27",
+        "license": "NOASSERTION",
+        "syncedAt": "2026-11-29"
+      }
+    },
+    {
+      "slug": "n8n-self-hosted",
+      "name": "n8n Self-Hosted",
+      "shortName": "n8n (VPS)",
+      "tagline": "Unlimited workflow executions on your own $6–$24/mo Docker server",
+      "category": "open-source",
+      "website": "https://docs.n8n.io/hosting/",
+      "pricingUrl": "https://n8n.io/pricing/",
+      "affiliateUrl": "https://www.hostinger.com/vps-hosting?ref=flowledger",
+      "affiliateCta": "Deploy on $6/mo VPS",
+      "affiliateProgram": {
+        "hasProgram": true,
+        "commissionNote": "Monetized via VPS hosting partner (Hostinger / DigitalOcean / Railway).",
+        "isPartnerLink": true
+      },
+      "openSource": true,
+      "selfHostable": true,
+      "licenseType": "Sustainable Use License (Community Free)",
+      "integrationsCount": "400+ native + custom npm",
+      "hasFreePlan": true,
+      "freeTierSummary": "$0 software license forever; pay only for your VPS ($6–$24/mo)",
+      "aiCapabilities": {
+        "nativeAgents": true,
+        "byokLlm": true,
+        "mcpSupport": true,
+        "humanInTheLoop": true,
+        "codeSteps": true
+      },
+      "billing": {
+        "model": "self_hosted_vps",
+        "unitLabel": "VPS Infrastructure",
+        "unitExplanation": "Community Edition has zero execution limits. Your monthly bill is strictly the cloud VPS needed to handle your concurrency and memory footprint.",
+        "pricingVerifiedAt": "2026-11-29",
+        "aiMultiplier": 1,
+        "tiers": [
+          {
+            "name": "2 vCPU / 4 GB VPS",
+            "includedUnits": 15000,
+            "monthlyPrice": 7,
+            "annualPrice": 6,
+            "notes": "Handles ~15k runs/mo easily with SQLite or Postgres"
+          },
+          {
+            "name": "4 vCPU / 8 GB VPS",
+            "includedUnits": 60000,
+            "monthlyPrice": 14,
+            "annualPrice": 12,
+            "notes": "Recommended with PostgreSQL for steady agency workloads"
+          },
+          {
+            "name": "8 vCPU / 16 GB VPS + Redis",
+            "includedUnits": 250000,
+            "monthlyPrice": 28,
+            "annualPrice": 24,
+            "notes": "Queue mode with dedicated worker processes"
+          }
+        ]
+      },
+      "bestFor": [
+        "Cost-conscious builders running 10k–250k+ automated workflows per month",
+        "Privacy-sensitive teams keeping credentials and customer data on private servers"
+      ],
+      "pros": [
+        "Lowest total cost of ownership at high volume—90%+ cheaper than Zapier",
+        "Install custom npm packages and connect directly to internal databases",
+        "Full data ownership and zero artificial execution caps"
+      ],
+      "cons": [
+        "You own Docker updates, SSL/webhooks, backups, and uptime monitoring",
+        "Enterprise governance features (SSO, Git sync, RBAC) require a paid license",
+        "Must comply with Sustainable Use License (no reselling white-label SaaS)"
+      ],
+      "hiddenCatch": "Budget 1–2 hours upfront for Docker/HTTPS setup and occasional upgrades; LLM API costs are still billed separately by OpenAI/Anthropic/Google.",
+      "github": {
+        "repo": "n8n-io/n8n",
+        "stars": 212423,
+        "forks": 61691,
+        "openIssues": 1312,
+        "latestRelease": "n8n@2.49.8",
+        "latestReleaseDate": "2026-11-27",
+        "license": "NOASSERTION",
+        "syncedAt": "2026-11-29"
+      }
+    },
+    {
+      "slug": "activepieces",
+      "name": "Activepieces",
+      "shortName": "Activepieces",
+      "tagline": "MIT open-source Zapier alternative with flat-rate cloud credits",
+      "category": "open-source",
+      "website": "https://www.activepieces.com",
+      "pricingUrl": "https://www.activepieces.com/pricing",
+      "affiliateUrl": "https://www.activepieces.com/pricing?ref=flowledger",
+      "affiliateCta": "Try Activepieces free",
+      "affiliateProgram": {
+        "hasProgram": true,
+        "commissionNote": "Affiliate & agency partner program on Activepieces Cloud.",
+        "isPartnerLink": true
+      },
+      "openSource": true,
+      "selfHostable": true,
+      "licenseType": "MIT License (True Open Source)",
+      "integrationsCount": "300+ TypeScript pieces",
+      "hasFreePlan": true,
+      "freeTierSummary": "1,000 credits/mo on Cloud (or unlimited MIT self-hosted)",
+      "aiCapabilities": {
+        "nativeAgents": true,
+        "byokLlm": true,
+        "mcpSupport": true,
+        "humanInTheLoop": true,
+        "codeSteps": true
+      },
+      "billing": {
+        "model": "per_module_credit",
+        "unitLabel": "Credits",
+        "unitExplanation": "Cloud plans include generous monthly credit pools (1,000 Free, 10,000 Plus at $20/mo) with transparent pay-as-you-go overage, or self-host free under MIT.",
+        "pricingVerifiedAt": "2026-11-29",
+        "aiMultiplier": 1.2,
+        "tiers": [
+          {
+            "name": "Cloud Free",
+            "includedUnits": 1000,
+            "monthlyPrice": 0,
+            "annualPrice": 0
+          },
+          {
+            "name": "Plus 10K",
+            "includedUnits": 10000,
+            "monthlyPrice": 20,
+            "annualPrice": 20,
+            "overagePer1k": 1.25
+          },
+          {
+            "name": "Team 50K",
+            "includedUnits": 50000,
+            "monthlyPrice": 200,
+            "annualPrice": 200,
+            "overagePer1k": 1
+          }
+        ]
+      },
+      "bestFor": [
+        "Teams wanting a cleaner, simpler Zapier-style UI that is truly MIT open-source",
+        "Startups embedding white-label automations inside their own SaaS product"
+      ],
+      "pros": [
+        "True MIT license allows commercial embedding and unrestricted self-hosting",
+        "Clean, Zapier-like linear builder that non-engineers learn in minutes",
+        "Built-in MCP server exposure and strong TypeScript custom piece SDK"
+      ],
+      "cons": [
+        "Smaller native connector library than Zapier and Make",
+        "Cloud credit overages add up faster than execution-billed n8n on 15+ step flows",
+        "Younger ecosystem with fewer community templates than n8n"
+      ],
+      "hiddenCatch": "Team tier jumps from $20 to $200/mo primarily for multi-seat collaboration & SSO; solo builders scaling past 10k credits often move to MIT self-hosting.",
+      "github": {
+        "repo": "activepieces/activepieces",
+        "stars": 25779,
+        "forks": 4547,
+        "openIssues": 965,
+        "latestRelease": "0.94.0",
+        "latestReleaseDate": "2026-11-25",
+        "license": "NOASSERTION",
+        "syncedAt": "2026-11-29"
+      }
+    },
+    {
+      "slug": "latenode",
+      "name": "Latenode",
+      "shortName": "Latenode",
+      "tagline": "Pay-as-you-go CPU-second billing with built-in headless browser",
+      "category": "developer",
+      "website": "https://latenode.com",
+      "pricingUrl": "https://latenode.com/pricing",
+      "affiliateUrl": "https://latenode.com/?ref=flowledger",
+      "affiliateCta": "Start free on Latenode",
+      "affiliateProgram": {
+        "hasProgram": true,
+        "commissionNote": "25%–30% recurring affiliate commission via FirstPromoter.",
+        "isPartnerLink": true
+      },
+      "openSource": false,
+      "selfHostable": false,
+      "licenseType": "Proprietary SaaS",
+      "integrationsCount": "300+ native + npm + headless browser",
+      "hasFreePlan": true,
+      "freeTierSummary": "Free forever with 10,000 CPU seconds/mo and 5 active workflows",
+      "aiCapabilities": {
+        "nativeAgents": true,
+        "byokLlm": true,
+        "mcpSupport": false,
+        "humanInTheLoop": false,
+        "codeSteps": true
+      },
+      "billing": {
+        "model": "per_cpu_second",
+        "unitLabel": "CPU Seconds",
+        "unitExplanation": "No base subscription fee on Pay-As-You-Go: you get 10,000 free CPU seconds monthly, then pay ~$0.00012 down to $0.00008 per CPU second of active runtime.",
+        "pricingVerifiedAt": "2026-11-29",
+        "aiMultiplier": 1.35,
+        "cpuBaseSeconds": 0.4,
+        "cpuSecondsPerStep": 0.18,
+        "tiers": [
+          {
+            "name": "Free Forever",
+            "includedUnits": 10000,
+            "monthlyPrice": 0,
+            "annualPrice": 0
+          },
+          {
+            "name": "Pay-As-You-Go Standard",
+            "includedUnits": 10000,
+            "monthlyPrice": 0,
+            "annualPrice": 0,
+            "overagePerUnit": 0.00012
+          },
+          {
+            "name": "Pay-As-You-Go Scale",
+            "includedUnits": 100000,
+            "monthlyPrice": 10.8,
+            "annualPrice": 10.8,
+            "overagePerUnit": 0.00009
+          }
+        ]
+      },
+      "bestFor": [
+        "Web scraping & headless browser automation without external Puppeteer servers",
+        "Fast JavaScript/API micro-workflows where per-task billing feels unfair"
+      ],
+      "pros": [
+        "True pay-as-you-go CPU-second billing with zero base platform fee",
+        "Built-in headless browser node and AI JavaScript code copilot",
+        "Very affordable for fast API calls and multi-step loops"
+      ],
+      "cons": [
+        "Smaller pre-built SaaS connector catalog than Zapier or Make",
+        "CPU-second billing is less predictable if a third-party API hangs slowly",
+        "Closed-source cloud platform with no self-hosted community edition"
+      ],
+      "hiddenCatch": "Headless browser scraping and slow synchronous scripts consume significantly more CPU seconds than simple webhook relays.",
+      "github": null
+    },
+    {
+      "slug": "pabbly-connect",
+      "name": "Pabbly Connect",
+      "shortName": "Pabbly",
+      "tagline": "Budget-friendly Zapier alternative with free internal steps & LTDs",
+      "category": "classic-saas",
+      "website": "https://www.pabbly.com/connect/",
+      "pricingUrl": "https://www.pabbly.com/connect/pricing/",
+      "affiliateUrl": "https://payments.pabbly.com/api/affurl/RVBDX0PW?ref=flowledger",
+      "affiliateCta": "See Pabbly plans",
+      "affiliateProgram": {
+        "hasProgram": true,
+        "commissionNote": "30% recurring affiliate commission via Pabbly Affiliates.",
+        "isPartnerLink": true
+      },
+      "openSource": false,
+      "selfHostable": false,
+      "licenseType": "Proprietary SaaS",
+      "integrationsCount": "2,000+",
+      "hasFreePlan": true,
+      "freeTierSummary": "100 tasks/mo (2 workflows, 2 steps max)",
+      "aiCapabilities": {
+        "nativeAgents": false,
+        "byokLlm": true,
+        "mcpSupport": false,
+        "humanInTheLoop": false,
+        "codeSteps": false
+      },
+      "billing": {
+        "model": "per_action_task",
+        "unitLabel": "Tasks",
+        "unitExplanation": "Counts external action steps only. Triggers, filters, routers, formatters, and text parsers are completely free—and optional one-time Lifetime Deals exist.",
+        "pricingVerifiedAt": "2026-11-29",
+        "aiMultiplier": 1,
+        "tiers": [
+          {
+            "name": "Free",
+            "includedUnits": 100,
+            "monthlyPrice": 0,
+            "annualPrice": 0,
+            "maxSteps": 2
+          },
+          {
+            "name": "Standard 12K",
+            "includedUnits": 12000,
+            "monthlyPrice": 19,
+            "annualPrice": 16
+          },
+          {
+            "name": "Pro 24K",
+            "includedUnits": 24000,
+            "monthlyPrice": 39,
+            "annualPrice": 33
+          },
+          {
+            "name": "Ultimate 50K",
+            "includedUnits": 50000,
+            "monthlyPrice": 79,
+            "annualPrice": 67
+          },
+          {
+            "name": "Ultimate 100K",
+            "includedUnits": 100000,
+            "monthlyPrice": 139,
+            "annualPrice": 116
+          },
+          {
+            "name": "Ultimate 250K+",
+            "includedUnits": 250000,
+            "monthlyPrice": 299,
+            "annualPrice": 249,
+            "overagePer1k": 1.1
+          }
+        ]
+      },
+      "bestFor": [
+        "Small businesses and marketers migrating linear Zapier CRM/lead workflows",
+        "Teams who want a one-time Lifetime Deal instead of endless SaaS renewals"
+      ],
+      "pros": [
+        "12,000 tasks for ~$16/mo annual—dramatically cheaper than Zapier",
+        "Filters, routers, delays, and data formatters consume zero tasks",
+        "Unlimited team members and workflows on paid plans"
+      ],
+      "cons": [
+        "Dated interface compared to Make, n8n, or Activepieces",
+        "Weak native AI agent orchestration and no custom code/MCP workflows",
+        "Cloud-only with fewer advanced error-recovery controls"
+      ],
+      "hiddenCatch": "Great for linear marketing/CRM syncs, but lacks agentic loops, branching canvases, and developer code steps.",
+      "github": null
+    },
+    {
+      "slug": "gumloop",
+      "name": "Gumloop",
+      "shortName": "Gumloop",
+      "tagline": "AI-native visual workflow canvas built for LLM & scraping pipelines",
+      "category": "ai-native",
+      "website": "https://www.gumloop.com",
+      "pricingUrl": "https://www.gumloop.com/pricing",
+      "affiliateUrl": "https://www.gumloop.com/pricing?ref=flowledger",
+      "affiliateCta": "Start Gumloop trial",
+      "affiliateProgram": {
+        "hasProgram": true,
+        "commissionNote": "Partner & creator referral program for AI workflow builders.",
+        "isPartnerLink": true
+      },
+      "openSource": false,
+      "selfHostable": false,
+      "licenseType": "Proprietary SaaS",
+      "integrationsCount": "100+ native + 35+ LLMs",
+      "hasFreePlan": false,
+      "freeTierSummary": "14-day Pro trial (permanent free tier retired; card required)",
+      "aiCapabilities": {
+        "nativeAgents": true,
+        "byokLlm": true,
+        "mcpSupport": true,
+        "humanInTheLoop": true,
+        "codeSteps": true
+      },
+      "billing": {
+        "model": "per_ai_credit",
+        "unitLabel": "AI Credits",
+        "unitExplanation": "Pro starts at $37/mo with 20,000 credits ($0.005/credit overage). Connectors take ~1 credit, AI nodes vary by model tokens, plus an 8% orchestration fee.",
+        "pricingVerifiedAt": "2026-11-29",
+        "aiMultiplier": 1,
+        "creditsPerStep": 1,
+        "aiCreditsPerRun": 12,
+        "orchestrationFeePct": 8,
+        "tiers": [
+          {
+            "name": "Pro",
+            "includedUnits": 20000,
+            "monthlyPrice": 37,
+            "annualPrice": 37,
+            "overagePerUnit": 0.005,
+            "notes": "Includes unlimited seats & 35+ AI models; 8% orchestration fee on credits"
+          }
+        ]
+      },
+      "bestFor": [
+        "Growth, SEO, and ops teams building AI document & web-research pipelines without coding",
+        "Teams needing unlimited seats on a single shared AI workflow workspace"
+      ],
+      "pros": [
+        "Unlimited seats on the $37/mo Pro plan—rare for collaborative AI tools",
+        "Purpose-built nodes for web scraping, PDF parsing, and multi-model chaining",
+        "Supports Bring-Your-Own API keys (OpenAI, Anthropic, Gemini) to cut token markup"
+      ],
+      "cons": [
+        "No permanent free tier—requires card for 14-day trial",
+        "8% orchestration fee plus $0.005/credit overages scale quickly at high volume",
+        "Far fewer classic ERP/CRM integrations than Zapier or Make"
+      ],
+      "hiddenCatch": "Using Gumloop's managed frontier models burns credits quickly; attach your own API keys once workflows run daily.",
+      "github": null
+    },
+    {
+      "slug": "pipedream",
+      "name": "Pipedream",
+      "shortName": "Pipedream",
+      "tagline": "Developer-first API integration engine & Connect SDK for AI agents",
+      "category": "developer",
+      "website": "https://pipedream.com",
+      "pricingUrl": "https://pipedream.com/pricing",
+      "affiliateUrl": "https://pipedream.com/pricing?ref=flowledger",
+      "affiliateCta": "Explore Pipedream",
+      "affiliateProgram": {
+        "hasProgram": false,
+        "commissionNote": "Developer benchmark reference for API & MCP integration stacks.",
+        "isPartnerLink": false
+      },
+      "openSource": true,
+      "selfHostable": false,
+      "licenseType": "Open-Source Components / Proprietary Cloud",
+      "integrationsCount": "2,500+ APIs + npm/PyPI",
+      "hasFreePlan": true,
+      "freeTierSummary": "Free developer/testing tier (production external users require Startup)",
+      "aiCapabilities": {
+        "nativeAgents": true,
+        "byokLlm": true,
+        "mcpSupport": true,
+        "humanInTheLoop": false,
+        "codeSteps": true
+      },
+      "billing": {
+        "model": "per_compute_credit",
+        "unitLabel": "Compute Credits",
+        "unitExplanation": "1 credit covers 30 seconds of serverless compute per invocation. Startup is $99/mo billed annually ($150/mo monthly) for 10,000 credits + $0.012/extra credit.",
+        "pricingVerifiedAt": "2026-11-29",
+        "aiMultiplier": 1.4,
+        "tiers": [
+          {
+            "name": "Free (Dev/Test)",
+            "includedUnits": 1000,
+            "monthlyPrice": 0,
+            "annualPrice": 0,
+            "notes": "Development & personal testing only"
+          },
+          {
+            "name": "Startup",
+            "includedUnits": 10000,
+            "monthlyPrice": 150,
+            "annualPrice": 99,
+            "overagePerUnit": 0.012
+          }
+        ]
+      },
+      "bestFor": [
+        "Engineers embedding OAuth connections & MCP tools into customer-facing AI apps",
+        "Writing Node.js, Python, Go, or Bash workflows with managed OAuth tokens"
+      ],
+      "pros": [
+        "Instant access to 2,500+ pre-authenticated OAuth APIs inside real code",
+        "Strong Pipedream Connect & MCP infrastructure for multi-tenant AI agents",
+        "Open-source component registry on GitHub with thousands of actions"
+      ],
+      "cons": [
+        "Startup plan starts at $99/mo annual ($150/mo monthly)—steep for solo hobbyists",
+        "Cannot be self-hosted as a standalone open-source server",
+        "Overkill for simple no-code business automations"
+      ],
+      "hiddenCatch": "Free tier is strictly for development and testing; shipping multi-user production workflows jumps straight to the $99–$150/mo Startup plan.",
+      "github": {
+        "repo": "PipedreamHQ/pipedream",
+        "stars": 11804,
+        "forks": 5901,
+        "openIssues": 4809,
+        "latestRelease": null,
+        "latestReleaseDate": null,
+        "license": "NOASSERTION",
+        "syncedAt": "2026-11-29"
+      }
+    },
+    {
+      "slug": "lindy",
+      "name": "Lindy",
+      "shortName": "Lindy",
+      "tagline": "Autonomous AI workplace agents for email, meetings, and ops",
+      "category": "ai-native",
+      "website": "https://www.lindy.ai",
+      "pricingUrl": "https://www.lindy.ai/pricing",
+      "affiliateUrl": "https://www.lindy.ai/?via=flowledger",
+      "affiliateCta": "Try Lindy AI",
+      "affiliateProgram": {
+        "hasProgram": true,
+        "commissionNote": "20% recurring affiliate commission on Lindy plans.",
+        "isPartnerLink": true
+      },
+      "openSource": false,
+      "selfHostable": false,
+      "licenseType": "Proprietary SaaS",
+      "integrationsCount": "3,000+ via native & connectors",
+      "hasFreePlan": false,
+      "freeTierSummary": "Trial access; paid seats start at $29.99/mo (3,000 credits)",
+      "aiCapabilities": {
+        "nativeAgents": true,
+        "byokLlm": false,
+        "mcpSupport": true,
+        "humanInTheLoop": true,
+        "codeSteps": false
+      },
+      "billing": {
+        "model": "per_ai_credit",
+        "unitLabel": "Agent Credits",
+        "unitExplanation": "Seat-based shared credit pools (Plus 3k, Pro 15k, Max 35k) with $10/1k credit top-ups. Simple tasks burn ~5–15 credits; deep research agents burn 250+ credits.",
+        "pricingVerifiedAt": "2026-11-29",
+        "aiMultiplier": 1,
+        "creditsPerStep": 1,
+        "aiCreditsPerRun": 18,
+        "orchestrationFeePct": 0,
+        "tiers": [
+          {
+            "name": "Plus (1 seat)",
+            "includedUnits": 3000,
+            "monthlyPrice": 29.99,
+            "annualPrice": 29.99,
+            "overagePer1k": 10
+          },
+          {
+            "name": "Pro (1 seat)",
+            "includedUnits": 15000,
+            "monthlyPrice": 99.99,
+            "annualPrice": 99.99,
+            "overagePer1k": 10
+          },
+          {
+            "name": "Max (1 seat)",
+            "includedUnits": 35000,
+            "monthlyPrice": 199.99,
+            "annualPrice": 199.99,
+            "overagePer1k": 10
+          }
+        ]
+      },
+      "bestFor": [
+        "Executives, sales reps, and support teams wanting autonomous AI assistants fast",
+        "Unstructured inbox triage, calendar scheduling, and voice/phone agents"
+      ],
+      "pros": [
+        "Natural-language agent creation—describe goals instead of wiring JSON",
+        "Built-in human-in-the-loop approval for sensitive emails and replies",
+        "Includes phone/voice agents and meeting recorders out of the box"
+      ],
+      "cons": [
+        "Expensive for deterministic high-volume workflows compared to Make or n8n",
+        "Credit burn per autonomous reasoning loop is variable and harder to forecast",
+        "Closed-source platform with no BYOK LLM pricing or self-hosting"
+      ],
+      "hiddenCatch": "Never use an autonomous agent credit pool for deterministic webhook syncing—pair Lindy with Make/n8n for bulk triggers.",
+      "github": null
+    },
+    {
+      "slug": "dify",
+      "name": "Dify",
+      "shortName": "Dify",
+      "tagline": "Open-source LLM app, RAG knowledge base & agent workflow studio",
+      "category": "open-source",
+      "website": "https://dify.ai",
+      "pricingUrl": "https://dify.ai/pricing",
+      "affiliateUrl": "https://dify.ai/pricing?ref=flowledger",
+      "affiliateCta": "Launch Dify",
+      "affiliateProgram": {
+        "hasProgram": false,
+        "commissionNote": "Monetized via self-hosted VPS partner links for Docker deployments.",
+        "isPartnerLink": false
+      },
+      "openSource": true,
+      "selfHostable": true,
+      "licenseType": "Dify Open Source License (Apache 2.0 modified)",
+      "integrationsCount": "100+ LLM providers & RAG tools",
+      "hasFreePlan": true,
+      "freeTierSummary": "Cloud Sandbox (200 lifetime credits) or unlimited free Docker self-hosting",
+      "aiCapabilities": {
+        "nativeAgents": true,
+        "byokLlm": true,
+        "mcpSupport": true,
+        "humanInTheLoop": true,
+        "codeSteps": true
+      },
+      "billing": {
+        "model": "per_workflow_execution",
+        "unitLabel": "Message Credits",
+        "unitExplanation": "Dify Cloud charges per workspace tier (Pro $59/mo for 5,000 message credits, Team $159/mo for 10,000). Self-hosting via Docker is free software + VPS + BYOK LLM keys.",
+        "pricingVerifiedAt": "2026-11-29",
+        "aiMultiplier": 1,
+        "tiers": [
+          {
+            "name": "Sandbox (Free)",
+            "includedUnits": 200,
+            "monthlyPrice": 0,
+            "annualPrice": 0,
+            "notes": "200 lifetime credits on Cloud; unlimited when self-hosted"
+          },
+          {
+            "name": "Professional",
+            "includedUnits": 5000,
+            "monthlyPrice": 59,
+            "annualPrice": 49
+          },
+          {
+            "name": "Team",
+            "includedUnits": 10000,
+            "monthlyPrice": 159,
+            "annualPrice": 132.5,
+            "overagePer1k": 12
+          }
+        ]
+      },
+      "bestFor": [
+        "Building production RAG chatbots, document QA, and structured LLM pipelines",
+        "AI engineering teams needing prompt versioning, evals, and model switching"
+      ],
+      "pros": [
+        "Industry-leading open-source RAG pipeline, chunking, and prompt ops studio",
+        "Huge open-source community with rapid model and MCP support",
+        "Clean API/widget export to ship AI apps directly to end users"
+      ],
+      "cons": [
+        "Not designed as a general Zapier CRM/SaaS connector hub",
+        "Cloud message credit caps feel tight—heavy teams self-host with Docker",
+        "Requires separate LLM API keys (OpenAI/Anthropic/Gemini) for production scale"
+      ],
+      "hiddenCatch": "Dify Cloud's Sandbox is 200 lifetime credits (not monthly); for high-volume workflows, Docker self-hosting on a $12/mo VPS is the practical path.",
+      "github": {
+        "repo": "langgenius/dify",
+        "stars": 162087,
+        "forks": 25581,
+        "openIssues": 1335,
+        "latestRelease": "1.20.0",
+        "latestReleaseDate": "2026-11-18",
+        "license": "NOASSERTION",
+        "syncedAt": "2026-11-29"
+      }
+    },
+    {
+      "slug": "windmill",
+      "name": "Windmill",
+      "shortName": "Windmill",
+      "tagline": "Open-source code-first workflow engine in Python, TypeScript & Go",
+      "category": "open-source",
+      "website": "https://www.windmill.dev",
+      "pricingUrl": "https://www.windmill.dev/pricing",
+      "affiliateUrl": "https://www.hostinger.com/vps-hosting?ref=flowledger",
+      "affiliateCta": "Self-host Windmill",
+      "affiliateProgram": {
+        "hasProgram": true,
+        "commissionNote": "Monetized via VPS hosting partner for Docker/Kubernetes self-hosting.",
+        "isPartnerLink": true
+      },
+      "openSource": true,
+      "selfHostable": true,
+      "licenseType": "AGPLv3 (Free CE up to 10 users)",
+      "integrationsCount": "Code-native (any SDK/API)",
+      "hasFreePlan": true,
+      "freeTierSummary": "Free Community Edition up to 10 users with unlimited script runs on your VPS",
+      "aiCapabilities": {
+        "nativeAgents": false,
+        "byokLlm": true,
+        "mcpSupport": true,
+        "humanInTheLoop": true,
+        "codeSteps": true
+      },
+      "billing": {
+        "model": "self_hosted_vps",
+        "unitLabel": "VPS Workers",
+        "unitExplanation": "Community Edition is free for up to 10 users with unlimited executions on your own VPS ($10–$28/mo). Enterprise Cloud/EE meters per developer seat (~$20) and worker (~$50).",
+        "pricingVerifiedAt": "2026-11-29",
+        "aiMultiplier": 1,
+        "tiers": [
+          {
+            "name": "Self-Hosted CE (4 GB VPS)",
+            "includedUnits": 25000,
+            "monthlyPrice": 10,
+            "annualPrice": 8,
+            "notes": "Includes Rust worker engine, auto-UI forms & Postgres"
+          },
+          {
+            "name": "Self-Hosted CE (8 GB VPS)",
+            "includedUnits": 100000,
+            "monthlyPrice": 18,
+            "annualPrice": 15
+          },
+          {
+            "name": "Self-Hosted Multi-Worker",
+            "includedUnits": 500000,
+            "monthlyPrice": 35,
+            "annualPrice": 30
+          }
+        ]
+      },
+      "bestFor": [
+        "Engineering teams replacing brittle cron jobs, Airflow, and internal Retool apps",
+        "High-throughput Python/TypeScript/SQL data workflows requiring Git version control"
+      ],
+      "pros": [
+        "Blazing-fast Rust execution engine handles massive throughput on cheap servers",
+        "Turn any Python, TypeScript, Go, or SQL script into an internal UI or DAG flow",
+        "True Git sync, approval steps, and zero per-task SaaS tax"
+      ],
+      "cons": [
+        "Built for developers—not suitable for non-technical marketers",
+        "Requires writing or generating code instead of dragging pre-built SaaS connectors",
+        "AGPLv3 license on Community Edition; commercial EE starts around $120/mo"
+      ],
+      "hiddenCatch": "If your team does not write Python or TypeScript, Windmill will feel like an IDE; stick to Make or n8n for no-code SaaS gluing.",
+      "github": {
+        "repo": "windmill-labs/windmill",
+        "stars": 18764,
+        "forks": 1178,
+        "openIssues": 864,
+        "latestRelease": "v1.889.1",
+        "latestReleaseDate": "2026-11-28",
+        "license": "NOASSERTION",
+        "syncedAt": "2026-11-29"
+      }
+    }
+  ]
+}

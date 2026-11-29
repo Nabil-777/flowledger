@@ -1,0 +1,301 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AffiliateDisclosure from '../components/AffiliateDisclosure.astro';
+import PricingCalculator from '../components/PricingCalculator';
+import PriceAlertForm from '../components/PriceAlertForm';
+import { SITE } from '../config/site';
+import {
+  DATA_UPDATED_AT,
+  formatCompactNumber,
+  getAllTools,
+  getEcosystemUpdates,
+} from '../lib/data';
+import { getAllComparisons } from '../lib/comparisons';
+import { formatMoney } from '../lib/pricing-engine';
+
+const tools = getAllTools();
+const comparisons = getAllComparisons();
+const topComparisons = comparisons.slice(0, 12);
+const updates = getEcosystemUpdates().slice(0, 5);
+const ossTools = tools.filter((t) => t.github !== null);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: `${SITE.name} Workflow Automation Pricing Calculator`,
+  url: SITE.url,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any',
+  description: SITE.description,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+};
+---
+
+<BaseLayout
+  title="Workflow Automation & AI Agent Pricing Calculator (2026)"
+  description={SITE.description}
+  jsonLd={jsonLd}
+>
+  {/* Hero: crisp analytical intro + immediately above-the-fold live cost ledger */}
+  <section class="max-w-3xl">
+    <h1 class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+      See what your automation workflows actually cost per month
+    </h1>
+    <p class="mt-3 text-base leading-relaxed text-ink-muted">
+      Zapier bills per action task, Make bills per module credit, n8n bills per full execution, and Latenode meters CPU seconds. Compare real monthly invoices across {tools.length} workflow and AI agent platforms before you migrate or scale.
+    </p>
+  </section>
+
+  <div class="mt-5">
+    <AffiliateDisclosure compact />
+  </div>
+
+  {/* Centerpiece: Interactive Live Cost Ledger */}
+  <div class="mt-6">
+    <PricingCalculator client:load tools={tools} initialPresetId="agency" />
+  </div>
+
+  {/* Why billing units diverge — concise analytical breakdown */}
+  <section class="mt-14">
+    <div class="max-w-2xl">
+      <h2 class="text-xl font-semibold tracking-tight text-ink">
+        Why identical workflows cost 10x more on the wrong platform
+      </h2>
+      <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+        Headline monthly prices hide how fast usage meters burn. A 10-step AI lead-enrichment flow running 5,000 times per month produces completely different billable counts depending on the vendor's metering unit.
+      </p>
+    </div>
+
+    <div class="mt-5 overflow-hidden rounded-lg border border-line bg-surface">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="border-b border-line bg-slate-50 text-xs font-medium text-ink-muted">
+            <tr>
+              <th class="px-4 py-3 sm:px-6">Billing model</th>
+              <th class="px-4 py-3">Platforms</th>
+              <th class="px-4 py-3">5,000 runs × 10 steps</th>
+              <th class="px-4 py-3">Where it wins</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line text-xs sm:text-sm">
+            <tr>
+              <td class="px-4 py-3.5 font-medium text-ink sm:px-6">Per action task</td>
+              <td class="px-4 py-3.5 text-ink-muted">Zapier, Pabbly Connect</td>
+              <td class="px-4 py-3.5 font-mono tabular-nums text-ink">45,000 tasks</td>
+              <td class="px-4 py-3.5 text-ink-muted">Short 2–3 step flows with many filters</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3.5 font-medium text-ink sm:px-6">Per module credit</td>
+              <td class="px-4 py-3.5 text-ink-muted">Make, Activepieces Cloud</td>
+              <td class="px-4 py-3.5 font-mono tabular-nums text-ink">50,000 credits</td>
+              <td class="px-4 py-3.5 text-ink-muted">Visual branching & mid-volume SaaS ops</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3.5 font-medium text-ink sm:px-6">Per full execution</td>
+              <td class="px-4 py-3.5 text-ink-muted">n8n Cloud, Dify Cloud</td>
+              <td class="px-4 py-3.5 font-mono tabular-nums text-accent font-semibold">5,000 executions</td>
+              <td class="px-4 py-3.5 text-ink-muted">Deep multi-step & AI agent workflows</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3.5 font-medium text-ink sm:px-6">CPU seconds / VPS</td>
+              <td class="px-4 py-3.5 text-ink-muted">Latenode, n8n Self-Hosted, Windmill</td>
+              <td class="px-4 py-3.5 font-mono tabular-nums text-accent font-semibold">Flat server or ~11k CPU sec</td>
+              <td class="px-4 py-3.5 text-ink-muted">High-volume pipelines & scraping</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {/* Popular head-to-head comparisons */}
+  <section class="mt-14">
+    <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+      <div>
+        <h2 class="text-xl font-semibold tracking-tight text-ink">
+          Head-to-head cost comparisons
+        </h2>
+        <p class="mt-1 text-sm text-ink-muted">
+          Benchmarked at an 8,000-run, 6-step agency workload (annual billing). Open any matchup to test your own numbers.
+        </p>
+      </div>
+      <a href="/compare" class="text-sm font-medium text-accent hover:underline">
+        View all {comparisons.length} comparisons
+      </a>
+    </div>
+
+    <div class="mt-5 overflow-hidden rounded-lg border border-line bg-surface">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="border-b border-line bg-slate-50 text-xs font-medium text-ink-muted">
+            <tr>
+              <th class="px-4 py-3 sm:px-6">Matchup</th>
+              <th class="px-4 py-3">Platform A (8k × 6)</th>
+              <th class="px-4 py-3">Platform B (8k × 6)</th>
+              <th class="px-4 py-3">Price winner</th>
+              <th class="px-4 py-3 text-right sm:px-6">Breakdown</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            {topComparisons.map((comp) => {
+              const agency = comp.benchmarks[1];
+              const winnerName =
+                agency.winner === 'A'
+                  ? comp.toolA.shortName
+                  : agency.winner === 'B'
+                    ? comp.toolB.shortName
+                    : 'Tie';
+              return (
+                <tr class="hover:bg-slate-50/60">
+                  <td class="px-4 py-3.5 font-medium text-ink sm:px-6">
+                    <a href={`/compare/${comp.slug}`} class="hover:text-accent">
+                      {comp.toolA.name} vs {comp.toolB.name}
+                    </a>
+                  </td>
+                  <td class="px-4 py-3.5 font-mono text-xs tabular-nums text-ink-muted sm:text-sm">
+                    {formatMoney(agency.costA.monthlyCost)}/mo
+                  </td>
+                  <td class="px-4 py-3.5 font-mono text-xs tabular-nums text-ink-muted sm:text-sm">
+                    {formatMoney(agency.costB.monthlyCost)}/mo
+                  </td>
+                  <td class="px-4 py-3.5 text-xs sm:text-sm">
+                    {agency.winner === 'tie' ? (
+                      <span class="text-ink-muted">Even on cost</span>
+                    ) : (
+                      <span class="font-medium text-savings">
+                        {winnerName} (-{agency.savingsPct}%)
+                      </span>
+                    )}
+                  </td>
+                  <td class="px-4 py-3.5 text-right sm:px-6">
+                    <a
+                      href={`/compare/${comp.slug}`}
+                      class="text-xs font-medium text-accent hover:underline"
+                    >
+                      Compare
+                    </a>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {/* Alternatives directory + Live GitHub / Release Radar side-by-side */}
+  <section class="mt-14 grid gap-8 lg:grid-cols-12">
+    <div class="lg:col-span-6">
+      <h2 class="text-xl font-semibold tracking-tight text-ink">
+        Browse alternatives by platform
+      </h2>
+      <p class="mt-1 text-sm text-ink-muted">
+        Find cheaper managed SaaS options or self-hosted open-source replacements ranked by real monthly savings.
+      </p>
+
+      <div class="mt-4 divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
+        {tools.slice(0, 8).map((tool) => (
+          <div class="flex items-center justify-between gap-4 px-4 py-3 hover:bg-slate-50/60">
+            <div>
+              <a
+                href={`/alternatives/${tool.slug}`}
+                class="text-sm font-medium text-ink hover:text-accent"
+              >
+                Best {tool.name} alternatives
+              </a>
+              <p class="text-xs text-ink-muted">{tool.tagline}</p>
+            </div>
+            <a
+              href={`/alternatives/${tool.slug}`}
+              class="shrink-0 text-xs font-medium text-accent hover:underline"
+            >
+              See rankings
+            </a>
+          </div>
+        ))}
+      </div>
+      <div class="mt-3">
+        <a href="/alternatives" class="text-xs font-medium text-accent hover:underline">
+          View alternatives for all {tools.length} platforms
+        </a>
+      </div>
+    </div>
+
+    <div class="lg:col-span-6">
+      <div class="flex items-baseline justify-between gap-2">
+        <h2 class="text-xl font-semibold tracking-tight text-ink">
+          Open-source pulse & release radar
+        </h2>
+        <a href="/updates" class="text-xs font-medium text-accent hover:underline">
+          Full feed
+        </a>
+      </div>
+      <p class="mt-1 text-sm text-ink-muted">
+        Tracked automatically via GitHub API and vendor pricing snapshots (last run <time datetime={DATA_UPDATED_AT} class="font-mono">{DATA_UPDATED_AT}</time>).
+      </p>
+
+      {/* Open-source GitHub scoreboard */}
+      <div class="mt-4 overflow-hidden rounded-lg border border-line bg-surface">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="border-b border-line bg-slate-50 text-xs font-medium text-ink-muted">
+            <tr>
+              <th class="px-4 py-2.5">Open-source repo</th>
+              <th class="px-4 py-2.5 text-right">Stars</th>
+              <th class="px-4 py-2.5 text-right">Latest release</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            {ossTools
+              .filter((t, idx, arr) => arr.findIndex((x) => x.github?.repo === t.github?.repo) === idx)
+              .map((tool) => (
+                <tr>
+                  <td class="px-4 py-2.5 font-medium text-ink">
+                    <a href={`/tools/${tool.slug}`} class="hover:text-accent">
+                      {tool.github!.repo}
+                    </a>
+                  </td>
+                  <td class="px-4 py-2.5 text-right font-mono tabular-nums text-ink">
+                    {formatCompactNumber(tool.github!.stars)}
+                  </td>
+                  <td class="px-4 py-2.5 text-right font-mono text-xs text-ink-muted">
+                    {tool.github!.latestRelease ?? 'Active'}
+                  </td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Recent automated radar entries */}
+      <div class="mt-4 divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
+        {updates.map((item) => (
+          <div class="px-4 py-3">
+            <div class="flex items-center justify-between gap-2 text-xs text-ink-muted">
+              <span class="font-medium text-ink">{item.toolName}</span>
+              <time datetime={item.date} class="font-mono">{item.date}</time>
+            </div>
+            <a
+              href={item.url}
+              target="_blank"
+              rel="nofollow noopener noreferrer"
+              class="mt-0.5 block text-sm font-medium text-ink hover:text-accent"
+            >
+              {item.title}
+            </a>
+            <p class="mt-0.5 text-xs leading-relaxed text-ink-muted">{item.summary}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* Owned audience capture: automated pricing-change alerts */}
+  <div class="mt-14">
+    <PriceAlertForm client:visible />
+  </div>
+</BaseLayout>

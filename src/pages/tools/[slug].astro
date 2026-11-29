@@ -1,0 +1,376 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateDisclosure from '../../components/AffiliateDisclosure.astro';
+import { SITE, buildOutboundUrl } from '../../config/site';
+import { formatCompactNumber, getAllTools, getCategoryLabel } from '../../lib/data';
+import { getComparisonsForTool, getRankedAlternatives } from '../../lib/comparisons';
+import {
+  WORKLOAD_PRESETS,
+  calculateToolCost,
+  formatMoney,
+} from '../../lib/pricing-engine';
+import type { Tool } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return getAllTools().map((tool) => ({
+    params: { slug: tool.slug },
+    props: { tool },
+  }));
+}
+
+interface Props {
+  tool: Tool;
+}
+
+const { tool } = Astro.props;
+const comparisons = getComparisonsForTool(tool.slug);
+const cheaperAlternatives = getRankedAlternatives(tool).slice(0, 5);
+const outboundUrl = buildOutboundUrl(tool.affiliateUrl, tool.slug, 'tool_profile');
+const vpsUrl = buildOutboundUrl(SITE.selfHostPartner.url, tool.slug, 'vps_callout');
+
+const workloadEstimates = WORKLOAD_PRESETS.map((preset) => ({
+  preset,
+  annual: calculateToolCost(tool, {
+    runsPerMonth: preset.runsPerMonth,
+    stepsPerWorkflow: preset.stepsPerWorkflow,
+    hasAiSteps: preset.hasAiSteps,
+    billingCycle: 'annual',
+  }),
+  monthly: calculateToolCost(tool, {
+    runsPerMonth: preset.runsPerMonth,
+    stepsPerWorkflow: preset.stepsPerWorkflow,
+    hasAiSteps: preset.hasAiSteps,
+    billingCycle: 'monthly',
+  }),
+}));
+
+const lowestPaid = tool.billing.tiers.find((t) => t.annualPrice > 0) ?? tool.billing.tiers[0];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: tool.name,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: tool.selfHostable ? 'Web, Linux, Docker' : 'Web',
+  description: tool.tagline,
+  url: tool.website,
+  offers: {
+    '@type': 'Offer',
+    price: tool.hasFreePlan ? '0' : String(lowestPaid.annualPrice),
+    priceCurrency: 'USD',
+  },
+};
+---
+
+<BaseLayout
+  title={`${tool.name} Pricing Breakdown, Limits & Alternatives (2026)`}
+  description={`Exact ${tool.name} monthly cost across real workflow volumes, ${tool.billing.unitLabel.toLowerCase()} billing math, hidden catches, and top alternatives.`}
+  jsonLd={jsonLd}
+>
+  <nav aria-label="Breadcrumb" class="text-xs text-ink-muted">
+    <a href="/" class="hover:text-ink">Calculator</a>
+    <span class="mx-1.5">/</span>
+    <a href="/tools" class="hover:text-ink">Platforms</a>
+    <span class="mx-1.5">/</span>
+    <span class="text-ink">{tool.name}</span>
+  </nav>
+
+  <header class="mt-4 flex flex-col justify-between gap-6 border-b border-line pb-6 md:flex-row md:items-end">
+    <div class="max-w-2xl">
+      <div class="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+        <span class="rounded border border-line bg-surface px-2 py-0.5 font-medium text-ink">
+          {getCategoryLabel(tool.category)}
+        </span>
+        <span>{tool.licenseType}</span>
+        <span>Verified <time datetime={tool.billing.pricingVerifiedAt} class="font-mono">{tool.billing.pricingVerifiedAt}</time></span>
+      </div>
+      <h1 class="mt-3 text-3xl font-bold tracking-tight text-ink">
+        {tool.name} pricing & cost breakdown
+      </h1>
+      <p class="mt-2 text-base text-ink-muted">{tool.tagline}</p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <a
+        href={outboundUrl}
+        target="_blank"
+        rel={
+          tool.affiliateProgram.isPartnerLink
+            ? 'sponsored nofollow noopener noreferrer'
+            : 'nofollow noopener noreferrer'
+        }
+        class="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
+      >
+        {tool.affiliateCta}
+      </a>
+      <a
+        href={`/alternatives/${tool.slug}`}
+        class="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-slate-50"
+      >
+        Compare alternatives
+      </a>
+    </div>
+  </header>
+
+  <div class="mt-5">
+    <AffiliateDisclosure compact />
+  </div>
+
+  {/* Quick factual ledger grid */}
+  <section class="mt-6 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+    <div class="bg-surface p-4">
+      <div class="text-xs text-ink-muted">Billing unit</div>
+      <div class="mt-1 text-base font-semibold text-ink">{tool.billing.unitLabel}</div>
+    </div>
+    <div class="bg-surface p-4">
+      <div class="text-xs text-ink-muted">Integrations</div>
+      <div class="mt-1 text-base font-semibold text-ink">{tool.integrationsCount}</div>
+    </div>
+    <div class="bg-surface p-4">
+      <div class="text-xs text-ink-muted">Self-hosting</div>
+      <div class="mt-1 text-base font-semibold text-ink">
+        {tool.selfHostable ? 'Supported (Docker/VPS)' : 'Cloud SaaS only'}
+      </div>
+    </div>
+    <div class="bg-surface p-4">
+      <div class="text-xs text-ink-muted">
+        {tool.github ? 'GitHub community' : 'Free plan'}
+      </div>
+      <div class="mt-1 text-base font-semibold text-ink font-mono tabular-nums">
+        {tool.github
+          ? `${formatCompactNumber(tool.github.stars)} stars`
+          : tool.hasFreePlan
+            ? 'Available'
+            : 'Trial only'}
+      </div>
+    </div>
+  </section>
+
+  {/* Real workload cost table */}
+  <section class="mt-10">
+    <h2 class="text-xl font-semibold tracking-tight text-ink">
+      What {tool.name} costs across four real workloads
+    </h2>
+    <p class="mt-1.5 max-w-2xl text-sm text-ink-muted">
+      {tool.billing.unitExplanation}
+    </p>
+
+    <div class="mt-4 overflow-hidden rounded-lg border border-line bg-surface">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="border-b border-line bg-slate-50 text-xs font-medium text-ink-muted">
+            <tr>
+              <th class="px-4 py-3 sm:px-6">Workload profile</th>
+              <th class="px-4 py-3">Billable {tool.billing.unitLabel.toLowerCase()}</th>
+              <th class="px-4 py-3">Matched tier</th>
+              <th class="px-4 py-3 text-right">Annual billing</th>
+              <th class="px-4 py-3 text-right sm:px-6">Monthly billing</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            {workloadEstimates.map(({ preset, annual, monthly }) => (
+              <tr>
+                <td class="px-4 py-3.5 sm:px-6">
+                  <div class="font-medium text-ink">{preset.label}</div>
+                  <div class="text-xs text-ink-muted">{preset.description}</div>
+                </td>
+                <td class="px-4 py-3.5 font-mono text-xs tabular-nums text-ink">
+                  {annual.billableUnits.toLocaleString()}
+                </td>
+                <td class="px-4 py-3.5 text-xs text-ink-muted">{annual.tierName}</td>
+                <td class="px-4 py-3.5 text-right font-mono font-semibold tabular-nums text-ink">
+                  {formatMoney(annual.monthlyCost)}/mo
+                </td>
+                <td class="px-4 py-3.5 text-right font-mono tabular-nums text-ink-muted sm:px-6">
+                  {formatMoney(monthly.monthlyCost)}/mo
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {/* Hidden catch + Self-host VPS callout if applicable */}
+  <section class="mt-8 grid gap-6 lg:grid-cols-12">
+    <div class:list={['rounded-lg border border-amber-200 bg-amber-50/60 p-5', tool.selfHostable ? 'lg:col-span-7' : 'lg:col-span-12']}>
+      <h2 class="text-sm font-semibold text-ink">Hidden pricing catch to watch out for</h2>
+      <p class="mt-1.5 text-sm leading-relaxed text-ink-muted">{tool.hiddenCatch}</p>
+      <p class="mt-2 text-xs text-ink-muted">
+        Free tier summary: <strong class="font-medium text-ink">{tool.freeTierSummary}</strong>
+      </p>
+    </div>
+
+    {tool.selfHostable && (
+      <div class="rounded-lg border border-teal-200 bg-accent-soft p-5 lg:col-span-5">
+        <h2 class="text-sm font-semibold text-ink">Self-host {tool.shortName} on a flat-rate VPS</h2>
+        <p class="mt-1.5 text-xs leading-relaxed text-ink-muted">
+          {SITE.selfHostPartner.note} Eliminates per-task SaaS markups when running high-frequency workflows.
+        </p>
+        <a
+          href={vpsUrl}
+          target="_blank"
+          rel="sponsored nofollow noopener noreferrer"
+          class="mt-3 inline-block rounded-md bg-accent px-3.5 py-2 text-xs font-medium text-white hover:bg-accent-hover"
+        >
+          {SITE.selfHostPartner.label}
+        </a>
+      </div>
+    )}
+  </section>
+
+  {/* Pros, Cons, Capabilities */}
+  <section class="mt-10 grid gap-6 md:grid-cols-2">
+    <div class="rounded-lg border border-line bg-surface p-5">
+      <h2 class="text-base font-semibold text-ink">Where {tool.name} stands out</h2>
+      <ul class="mt-3 space-y-2 text-sm text-ink-muted">
+        {tool.pros.map((item) => (
+          <li class="flex gap-2">
+            <span class="font-mono text-savings">+</span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="rounded-lg border border-line bg-surface p-5">
+      <h2 class="text-base font-semibold text-ink">Trade-offs & limitations</h2>
+      <ul class="mt-3 space-y-2 text-sm text-ink-muted">
+        {tool.cons.map((item) => (
+          <li class="flex gap-2">
+            <span class="font-mono text-alert">-</span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {/* Tier schedule & Capabilities */}
+  <section class="mt-10 grid gap-8 lg:grid-cols-12">
+    <div class="lg:col-span-7">
+      <h2 class="text-lg font-semibold text-ink">Tracked pricing tiers</h2>
+      <div class="mt-3 overflow-hidden rounded-lg border border-line bg-surface">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="border-b border-line bg-slate-50 text-xs font-medium text-ink-muted">
+            <tr>
+              <th class="px-4 py-2.5">Tier</th>
+              <th class="px-4 py-2.5 text-right">Included {tool.billing.unitLabel.toLowerCase()}</th>
+              <th class="px-4 py-2.5 text-right">Annual/mo</th>
+              <th class="px-4 py-2.5 text-right">Monthly</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            {tool.billing.tiers.map((tier) => (
+              <tr>
+                <td class="px-4 py-2.5 font-medium text-ink">{tier.name}</td>
+                <td class="px-4 py-2.5 text-right font-mono tabular-nums text-ink-muted">
+                  {tier.includedUnits.toLocaleString()}
+                </td>
+                <td class="px-4 py-2.5 text-right font-mono tabular-nums text-ink">
+                  {formatMoney(tier.annualPrice)}
+                </td>
+                <td class="px-4 py-2.5 text-right font-mono tabular-nums text-ink-muted">
+                  {formatMoney(tier.monthlyPrice)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="lg:col-span-5">
+      <h2 class="text-lg font-semibold text-ink">AI & engineering capabilities</h2>
+      <dl class="mt-3 divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface text-sm">
+        <div class="flex justify-between px-4 py-2.5">
+          <dt class="text-ink-muted">Native AI agent nodes</dt>
+          <dd class="font-medium text-ink">{tool.aiCapabilities.nativeAgents ? 'Yes' : 'Limited / Manual'}</dd>
+        </div>
+        <div class="flex justify-between px-4 py-2.5">
+          <dt class="text-ink-muted">Bring-your-own LLM keys</dt>
+          <dd class="font-medium text-ink">{tool.aiCapabilities.byokLlm ? 'Yes' : 'Managed credits'}</dd>
+        </div>
+        <div class="flex justify-between px-4 py-2.5">
+          <dt class="text-ink-muted">MCP protocol support</dt>
+          <dd class="font-medium text-ink">{tool.aiCapabilities.mcpSupport ? 'Supported' : 'Not native'}</dd>
+        </div>
+        <div class="flex justify-between px-4 py-2.5">
+          <dt class="text-ink-muted">Human-in-the-loop approvals</dt>
+          <dd class="font-medium text-ink">{tool.aiCapabilities.humanInTheLoop ? 'Built-in' : 'Manual webhook'}</dd>
+        </div>
+        <div class="flex justify-between px-4 py-2.5">
+          <dt class="text-ink-muted">Custom JS / Python code steps</dt>
+          <dd class="font-medium text-ink">{tool.aiCapabilities.codeSteps ? 'Supported' : 'No-code only'}</dd>
+        </div>
+      </dl>
+
+      {tool.github && (
+        <div class="mt-4 rounded-lg border border-line bg-surface p-4 text-xs">
+          <div class="font-semibold text-ink">Live GitHub repository metrics</div>
+          <div class="mt-2 grid grid-cols-3 gap-2 font-mono tabular-nums">
+            <div>
+              <div class="text-ink-muted">Stars</div>
+              <div class="text-sm font-semibold text-ink">{formatCompactNumber(tool.github.stars)}</div>
+            </div>
+            <div>
+              <div class="text-ink-muted">Forks</div>
+              <div class="text-sm font-semibold text-ink">{formatCompactNumber(tool.github.forks)}</div>
+            </div>
+            <div>
+              <div class="text-ink-muted">Latest</div>
+              <div class="truncate text-sm font-semibold text-ink">{tool.github.latestRelease ?? 'Rolling'}</div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  {/* Internal linking hub: Comparisons & Cheaper Alternatives */}
+  <section class="mt-12 grid gap-8 md:grid-cols-2">
+    <div>
+      <h2 class="text-lg font-semibold text-ink">{tool.name} head-to-head matchups</h2>
+      <ul class="mt-3 divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface text-sm">
+        {comparisons.map((comp) => (
+          <li class="flex items-center justify-between px-4 py-3 hover:bg-slate-50/60">
+            <a href={`/compare/${comp.slug}`} class="font-medium text-ink hover:text-accent">
+              {comp.toolA.name} vs {comp.toolB.name}
+            </a>
+            <a href={`/compare/${comp.slug}`} class="text-xs font-medium text-accent hover:underline">
+              Inspect
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div>
+      <div class="flex items-baseline justify-between">
+        <h2 class="text-lg font-semibold text-ink">Lowest-cost alternatives</h2>
+        <a href={`/alternatives/${tool.slug}`} class="text-xs font-medium text-accent hover:underline">
+          See full list
+        </a>
+      </div>
+      <ul class="mt-3 divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface text-sm">
+        {cheaperAlternatives.map(({ tool: alt, agencyEstimate, monthlySavings }) => (
+          <li class="flex items-center justify-between px-4 py-3 hover:bg-slate-50/60">
+            <div>
+              <a href={`/tools/${alt.slug}`} class="font-medium text-ink hover:text-accent">
+                {alt.name}
+              </a>
+              <div class="text-xs text-ink-muted">{alt.billing.unitLabel}</div>
+            </div>
+            <div class="text-right font-mono text-xs tabular-nums">
+              <div class="font-semibold text-ink">{formatMoney(agencyEstimate.monthlyCost)}/mo</div>
+              {monthlySavings > 0 && (
+                <div class="text-savings">Save {formatMoney(monthlySavings)}/mo</div>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

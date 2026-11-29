@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { DATA_UPDATED_AT } from '../lib/data';
+---
+
+<BaseLayout
+  title="Pricing Calculation Methodology & Data Integrity"
+  description="How FlowLedger models Zapier tasks, Make credits, n8n executions, Latenode CPU seconds, and self-hosted VPS infrastructure costs."
+>
+  <article class="max-w-3xl space-y-8">
+    <header>
+      <h1 class="text-3xl font-bold tracking-tight text-ink">
+        How we calculate workflow automation costs
+      </h1>
+      <p class="mt-3 text-base leading-relaxed text-ink-muted">
+        Comparing automation vendors by their entry monthly price is misleading because every vendor meters a different unit of work. This page documents every formula inside the {SITE.name} calculator so you can audit our numbers.
+      </p>
+      <p class="mt-2 text-xs text-ink-muted">
+        Last full data validation: <time datetime={DATA_UPDATED_AT} class="font-mono text-ink">{DATA_UPDATED_AT}</time>
+      </p>
+    </header>
+
+    <section class="space-y-4">
+      <h2 class="text-xl font-semibold text-ink">1. Billing unit conversions</h2>
+      <div class="space-y-4 rounded-lg border border-line bg-surface p-5 text-sm leading-relaxed text-ink-muted">
+        <div>
+          <h3 class="font-semibold text-ink">Per-action task billing (Zapier, Pabbly Connect)</h3>
+          <p class="mt-1">
+            Triggers, filters, and built-in formatters are excluded. Billable tasks equal <code class="font-mono text-xs text-ink">runs × max(1, steps - 1)</code>. On Zapier, Free plans strictly allow 2-step Zaps (1 trigger + 1 action), so any workflow with 3+ steps automatically bumps to the lowest eligible Professional tier.
+          </p>
+        </div>
+        <div class="border-t border-line pt-4">
+          <h3 class="font-semibold text-ink">Per-module credit billing (Make, Activepieces Cloud)</h3>
+          <p class="mt-1">
+            Every module executed in a run—including the trigger, router, and action nodes—consumes credits: <code class="font-mono text-xs text-ink">runs × steps</code> (adjusted for AI node credit factors where vendors meter managed AI credits differently).
+          </p>
+        </div>
+        <div class="border-t border-line pt-4">
+          <h3 class="font-semibold text-ink">Per-execution billing (n8n Cloud, Dify Cloud)</h3>
+          <p class="mt-1">
+            One complete workflow run equals 1 execution regardless of step count: <code class="font-mono text-xs text-ink">billable units = runs</code>. EUR-invoiced plans (n8n Cloud) are converted to approximate USD equivalents.
+          </p>
+        </div>
+        <div class="border-t border-line pt-4">
+          <h3 class="font-semibold text-ink">CPU seconds & compute credits (Latenode, Pipedream)</h3>
+          <p class="mt-1">
+            Latenode estimates active CPU time per run (<code class="font-mono text-xs text-ink">0.4s base + 0.18s × steps</code>, scaled up when AI/browser steps are active) minus the 10,000 free monthly CPU seconds. Pipedream meters 30-second compute chunks per workflow invocation.
+          </p>
+        </div>
+        <div class="border-t border-line pt-4">
+          <h3 class="font-semibold text-ink">Self-hosted VPS estimates (n8n Self-Hosted, Windmill CE)</h3>
+          <p class="mt-1">
+            Software licenses are $0 on Community editions. Estimated monthly costs reflect realistic cloud VPS tiers (4 GB VPS ~$6–$10/mo up to 16 GB multi-worker VPS ~$24–$35/mo) and exclude your own DevOps maintenance time.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-xl font-semibold text-ink">2. What is excluded from estimates</h2>
+      <ul class="list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-muted">
+        <li>
+          <strong class="font-medium text-ink">BYOK LLM token costs:</strong> When a workflow calls OpenAI, Anthropic, or Gemini using your own API key, token charges are paid directly to the model provider and vary heavily by prompt length.
+        </li>
+        <li>
+          <strong class="font-medium text-ink">Enterprise SSO & custom compliance add-ons:</strong> Calculator tiers optimize for core execution capacity rather than HIPAA BAAs, SCIM, or dedicated VPC enterprise contracts.
+        </li>
+        <li>
+          <strong class="font-medium text-ink">Polling overhead:</strong> Frequent 1-minute polling triggers can inflate Make credits significantly; switch to instant webhooks whenever supported.
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-xl font-semibold text-ink">3. Automated freshness & affiliate independence</h2>
+      <p class="text-sm leading-relaxed text-ink-muted">
+        An automated weekly pipeline queries the GitHub API for open-source repository metrics (stars, forks, latest tags) and monitors official vendor pricing URLs for content changes. Any schema mismatch fails validation before deployment.
+      </p>
+      <p class="text-sm leading-relaxed text-ink-muted">
+        {SITE.disclosureFull}
+      </p>
+    </section>
+  </article>
+</BaseLayout>

@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllTools } from '../../lib/data';
+import { getRankedAlternatives } from '../../lib/comparisons';
+import { formatMoney } from '../../lib/pricing-engine';
+
+const tools = getAllTools();
+---
+
+<BaseLayout
+  title="Best Workflow Automation Alternatives by Platform (2026)"
+  description="Browse cheaper SaaS and self-hosted open-source alternatives to Zapier, Make, n8n, Activepieces, Gumloop, Pipedream, Lindy, and more."
+>
+  <section class="max-w-3xl">
+    <h1 class="text-3xl font-bold tracking-tight text-ink">
+      Find alternatives by platform
+    </h1>
+    <p class="mt-2 text-base text-ink-muted">
+      Select your current automation platform to see every lower-cost SaaS and open-source replacement ranked by real monthly savings.
+    </p>
+  </section>
+
+  <div class="mt-8 grid gap-4 md:grid-cols-2">
+    {tools.map((tool) => {
+      const topAlts = getRankedAlternatives(tool).slice(0, 3);
+      return (
+        <div class="flex flex-col justify-between rounded-lg border border-line bg-surface p-5">
+          <div>
+            <div class="flex items-baseline justify-between gap-2">
+              <a
+                href={`/alternatives/${tool.slug}`}
+                class="text-base font-semibold text-ink hover:text-accent"
+              >
+                Best {tool.name} alternatives
+              </a>
+              <span class="text-xs text-ink-muted">{tool.billing.unitLabel}</span>
+            </div>
+            <p class="mt-1 text-xs text-ink-muted">{tool.tagline}</p>
+
+            <div class="mt-4 space-y-1.5 border-t border-line pt-3 text-xs">
+              <div class="font-medium text-ink">Top lower-cost picks (8k × 6 runs):</div>
+              {topAlts.map(({ tool: alt, agencyEstimate }) => (
+                <div class="flex items-center justify-between text-ink-muted">
+                  <span>{alt.name}</span>
+                  <span class="font-mono font-medium text-ink tabular-nums">
+                    {formatMoney(agencyEstimate.monthlyCost)}/mo
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div class="mt-4 pt-2">
+            <a
+              href={`/alternatives/${tool.slug}`}
+              class="text-xs font-medium text-accent hover:underline"
+            >
+              View all {tools.length - 1} {tool.shortName} alternatives
+            </a>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+</BaseLayout>

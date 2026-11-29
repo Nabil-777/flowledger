@@ -1,0 +1,36 @@
+{
+  "name": "flowledger",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "Automated workflow & AI agent pricing calculator and programmatic comparison ledger",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "node scripts/validate-data.mjs && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "validate": "node scripts/validate-data.mjs",
+    "test": "tsx --test tests/*.test.mjs",
+    "sync:github": "node scripts/sync-github.mjs",
+    "sync:pricing": "node scripts/check-pricing-drift.mjs",
+    "sync:ai": "node scripts/generate-ai-verdicts.mjs",
+    "sync:all": "node scripts/sync-github.mjs && node scripts/check-pricing-drift.mjs && node scripts/generate-ai-verdicts.mjs && node scripts/validate-data.mjs"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.9",
+    "@astrojs/sitemap": "^3.7.6",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.13",
+    "lucide-react": "^1.84.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

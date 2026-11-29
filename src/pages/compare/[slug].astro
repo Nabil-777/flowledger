@@ -1,0 +1,287 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateDisclosure from '../../components/AffiliateDisclosure.astro';
+import PricingCalculator from '../../components/PricingCalculator';
+import { buildOutboundUrl } from '../../config/site';
+import { getAllTools } from '../../lib/data';
+import {
+  getAllComparisons,
+  getComparisonsForTool,
+  type ComparisonRecord,
+} from '../../lib/comparisons';
+import { formatMoney } from '../../lib/pricing-engine';
+
+export function getStaticPaths() {
+  return getAllComparisons().map((comparison) => ({
+    params: { slug: comparison.slug },
+    props: { comparison },
+  }));
+}
+
+interface Props {
+  comparison: ComparisonRecord;
+}
+
+const { comparison } = Astro.props;
+const { toolA, toolB } = comparison;
+const allTools = getAllTools();
+
+const relatedComparisons = [
+  ...getComparisonsForTool(toolA.slug),
+  ...getComparisonsForTool(toolB.slug),
+]
+  .filter((c, idx, arr) => c.slug !== comparison.slug && arr.findIndex((x) => x.slug === c.slug) === idx)
+  .slice(0, 6);
+
+const ctaA = buildOutboundUrl(toolA.affiliateUrl, toolA.slug, `compare_${comparison.slug}`);
+const ctaB = buildOutboundUrl(toolB.affiliateUrl, toolB.slug, `compare_${comparison.slug}`);
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: comparison.faqs.map((faq) => ({
+    '@type': 'Question',
+    name: faq.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: faq.answer,
+    },
+  })),
+};
+
+const featureRows = [
+  { label: 'Billing unit', a: toolA.billing.unitLabel, b: toolB.billing.unitLabel },
+  { label: 'License / source', a: toolA.licenseType, b: toolB.licenseType },
+  { label: 'Self-hosting option', a: toolA.selfHostable ? 'Yes (Docker/VPS)' : 'No (Cloud only)', b: toolB.selfHostable ? 'Yes (Docker/VPS)' : 'No (Cloud only)' },
+  { label: 'Free tier / trial', a: toolA.freeTierSummary, b: toolB.freeTierSummary },
+  { label: 'Connector ecosystem', a: toolA.integrationsCount, b: toolB.integrationsCount },
+  { label: 'Native AI agent nodes', a: toolA.aiCapabilities.nativeAgents ? 'Yes' : 'Limited', b: toolB.aiCapabilities.nativeAgents ? 'Yes' : 'Limited' },
+  { label: 'Bring-your-own LLM keys', a: toolA.aiCapabilities.byokLlm ? 'Yes' : 'Managed credits', b: toolB.aiCapabilities.byokLlm ? 'Yes' : 'Managed credits' },
+  { label: 'MCP tool protocol', a: toolA.aiCapabilities.mcpSupport ? 'Supported' : 'Not native', b: toolB.aiCapabilities.mcpSupport ? 'Supported' : 'Not native' },
+  { label: 'Custom JS / Python code', a: toolA.aiCapabilities.codeSteps ? 'Supported' : 'No-code only', b: toolB.aiCapabilities.codeSteps ? 'Supported' : 'No-code only' },
+  { label: 'Human-in-the-loop approvals', a: toolA.aiCapabilities.humanInTheLoop ? 'Built-in' : 'Manual webhook', b: toolB.aiCapabilities.humanInTheLoop ? 'Built-in' : 'Manual webhook' },
+];
+---
+
+<BaseLayout
+  title={`${toolA.name} vs ${toolB.name} Pricing & Feature Comparison (2026)`}
+  description={`Exact monthly cost comparison of ${toolA.name} vs ${toolB.name} across real workflow volumes, billing units (${toolA.billing.unitLabel} vs ${toolB.billing.unitLabel}), and AI capabilities.`}
+  jsonLd={faqJsonLd}
+>
+  <nav aria-label="Breadcrumb" class="text-xs text-ink-muted">
+    <a href="/" class="hover:text-ink">Calculator</a>
+    <span class="mx-1.5">/</span>
+    <a href="/compare" class="hover:text-ink">Comparisons</a>
+    <span class="mx-1.5">/</span>
+    <span class="text-ink">{toolA.name} vs {toolB.name}</span>
+  </nav>
+
+  <header class="mt-4 max-w-3xl">
+    <h1 class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+      {toolA.name} vs {toolB.name}: pricing & workflow comparison
+    </h1>
+    <p class="mt-3 text-base font-medium leading-relaxed text-ink">
+      {comparison.headline}
+    </p>
+    <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+      {comparison.summary}
+    </p>
+    <div class="mt-3 text-xs text-ink-muted">
+      Benchmarks updated <time datetime={comparison.updatedAt} class="font-mono">{comparison.updatedAt}</time>
+    </div>
+  </header>
+
+  <div class="mt-5">
+    <AffiliateDisclosure compact />
+  </div>
+
+  {/* Interactive 2-tool duel calculator */}
+  <div class="mt-6">
+    <PricingCalculator
+      client:load
+      tools={allTools}
+      compareSlugs={[toolA.slug, toolB.slug]}
+      initialPresetId="agency"
+    />
+  </div>
+
+  {/* Four-tier static benchmark table (great for SEO crawlers & quick scanning) */}
+  <section class="mt-12">
+    <h2 class="text-xl font-semibold tracking-tight text-ink">
+      Side-by-side cost across four standard workloads
+    </h2>
+    <p class="mt-1 text-sm text-ink-muted">
+      Calculated on annual billing rates using each vendor's verified unit conversion.
+    </p>
+
+    <div class="mt-4 overflow-hidden rounded-lg border border-line bg-surface">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="border-b border-line bg-slate-50 text-xs font-medium text-ink-muted">
+            <tr>
+              <th class="px-4 py-3 sm:px-6">Workload</th>
+              <th class="px-4 py-3 text-right">{toolA.name}</th>
+              <th class="px-4 py-3 text-right">{toolB.name}</th>
+              <th class="px-4 py-3 text-right sm:px-6">Lower cost</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            {comparison.benchmarks.map((row) => (
+              <tr>
+                <td class="px-4 py-3.5 font-medium text-ink sm:px-6">{row.label}</td>
+                <td class="px-4 py-3.5 text-right">
+                  <div class="font-mono font-semibold tabular-nums text-ink">
+                    {formatMoney(row.costA.monthlyCost)}/mo
+                  </div>
+                  <div class="text-xs text-ink-muted">{row.costA.tierName}</div>
+                </td>
+                <td class="px-4 py-3.5 text-right">
+                  <div class="font-mono font-semibold tabular-nums text-ink">
+                    {formatMoney(row.costB.monthlyCost)}/mo
+                  </div>
+                  <div class="text-xs text-ink-muted">{row.costB.tierName}</div>
+                </td>
+                <td class="px-4 py-3.5 text-right text-xs sm:px-6 sm:text-sm">
+                  {row.winner === 'tie' ? (
+                    <span class="text-ink-muted">Tie</span>
+                  ) : (
+                    <span class="font-medium text-savings">
+                      {row.winner === 'A' ? toolA.shortName : toolB.shortName} saves{' '}
+                      <span class="font-mono">{formatMoney(row.monthlySavings)}/mo</span> ({row.savingsPct}%)
+                    </span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {/* Decision matrix: Choose A vs Choose B */}
+  <section class="mt-10 grid gap-6 md:grid-cols-2">
+    <div class="flex flex-col justify-between rounded-lg border border-line bg-surface p-5">
+      <div>
+        <h2 class="text-base font-semibold text-ink">Choose {toolA.name} when</h2>
+        <ul class="mt-3 space-y-2 text-sm text-ink-muted">
+          {comparison.chooseAWhen.map((point) => (
+            <li class="flex gap-2">
+              <span class="font-mono text-accent">+</span>
+              <span>{point}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="mt-5 flex items-center gap-3 border-t border-line pt-4">
+        <a
+          href={ctaA}
+          target="_blank"
+          rel={toolA.affiliateProgram.isPartnerLink ? 'sponsored nofollow noopener noreferrer' : 'nofollow noopener noreferrer'}
+          class="rounded-md bg-ink px-3.5 py-2 text-xs font-medium text-white hover:bg-slate-800"
+        >
+          {toolA.affiliateCta}
+        </a>
+        <a href={`/tools/${toolA.slug}`} class="text-xs font-medium text-accent hover:underline">
+          Read {toolA.shortName} breakdown
+        </a>
+      </div>
+    </div>
+
+    <div class="flex flex-col justify-between rounded-lg border border-line bg-surface p-5">
+      <div>
+        <h2 class="text-base font-semibold text-ink">Choose {toolB.name} when</h2>
+        <ul class="mt-3 space-y-2 text-sm text-ink-muted">
+          {comparison.chooseBWhen.map((point) => (
+            <li class="flex gap-2">
+              <span class="font-mono text-accent">+</span>
+              <span>{point}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="mt-5 flex items-center gap-3 border-t border-line pt-4">
+        <a
+          href={ctaB}
+          target="_blank"
+          rel={toolB.affiliateProgram.isPartnerLink ? 'sponsored nofollow noopener noreferrer' : 'nofollow noopener noreferrer'}
+          class="rounded-md bg-accent px-3.5 py-2 text-xs font-medium text-white hover:bg-accent-hover"
+        >
+          {toolB.affiliateCta}
+        </a>
+        <a href={`/tools/${toolB.slug}`} class="text-xs font-medium text-accent hover:underline">
+          Read {toolB.shortName} breakdown
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {/* Migration & gotcha callout */}
+  <section class="mt-8 rounded-lg border border-line bg-slate-50 p-5">
+    <h2 class="text-sm font-semibold text-ink">Migration & billing watchout</h2>
+    <p class="mt-1.5 max-w-3xl text-sm leading-relaxed text-ink-muted">
+      {comparison.migrationNote}
+    </p>
+  </section>
+
+  {/* Technical & feature matrix */}
+  <section class="mt-12">
+    <h2 class="text-xl font-semibold tracking-tight text-ink">
+      Feature & billing specification matrix
+    </h2>
+    <div class="mt-4 overflow-hidden rounded-lg border border-line bg-surface">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="border-b border-line bg-slate-50 text-xs font-medium text-ink-muted">
+            <tr>
+              <th class="px-4 py-3 sm:px-6">Specification</th>
+              <th class="px-4 py-3">{toolA.name}</th>
+              <th class="px-4 py-3 sm:px-6">{toolB.name}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line text-xs sm:text-sm">
+            {featureRows.map((row) => (
+              <tr>
+                <td class="px-4 py-3 font-medium text-ink sm:px-6">{row.label}</td>
+                <td class="px-4 py-3 text-ink-muted">{row.a}</td>
+                <td class="px-4 py-3 text-ink-muted sm:px-6">{row.b}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {/* FAQ */}
+  <section class="mt-12 max-w-3xl">
+    <h2 class="text-xl font-semibold tracking-tight text-ink">
+      Frequently asked questions
+    </h2>
+    <div class="mt-4 divide-y divide-line rounded-lg border border-line bg-surface">
+      {comparison.faqs.map((faq) => (
+        <div class="p-5">
+          <h3 class="text-sm font-semibold text-ink">{faq.question}</h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-ink-muted">{faq.answer}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  {/* Related comparisons for tight internal SEO graph */}
+  {relatedComparisons.length > 0 && (
+    <section class="mt-12">
+      <h2 class="text-lg font-semibold text-ink">Related platform matchups</h2>
+      <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {relatedComparisons.map((rel) => (
+          <a
+            href={`/compare/${rel.slug}`}
+            class="rounded-lg border border-line bg-surface px-4 py-3 text-sm font-medium text-ink transition-colors hover:border-slate-300 hover:text-accent"
+          >
+            {rel.toolA.name} vs {rel.toolB.name}
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</BaseLayout>

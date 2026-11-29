@@ -1,0 +1,23 @@
+---
+import { SITE } from '../config/site';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<aside
+  aria-label="Affiliate disclosure"
+  class:list={[
+    'rounded-md border border-line bg-slate-50/80 text-xs text-ink-muted',
+    compact ? 'px-3 py-2' : 'px-4 py-2.5',
+  ]}
+>
+  <span class="font-medium text-ink">Disclosure:</span>{' '}
+  {SITE.disclosureShort}{' '}
+  <a href="/methodology" class="underline decoration-slate-300 underline-offset-2 hover:text-ink">
+    How we calculate costs
+  </a>
+</aside>

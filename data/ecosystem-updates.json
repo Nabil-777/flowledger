@@ -1,0 +1,75 @@
+{
+  "updatedAt": "2026-11-29",
+  "updates": [
+    {
+      "id": "gh-windmill-labs-windmill-v1.889.1",
+      "date": "2026-11-28",
+      "toolSlug": "windmill",
+      "toolName": "Windmill",
+      "type": "release",
+      "title": "Windmill v1.889.1 released",
+      "summary": "Upgrade notes State-changing requests authenticated by the browser session cookie are now accepted only from the instance's own origin (determined from Sec-Fetch-Site, then Origin, then Referer, co...",
+      "url": "https://github.com/windmill-labs/windmill/releases/tag/v1.889.1"
+    },
+    {
+      "id": "seed-latenode-payg",
+      "date": "2026-11-28",
+      "toolSlug": "latenode",
+      "toolName": "Latenode",
+      "type": "pricing-watch",
+      "title": "Latenode CPU-second pay-as-you-go pricing verified",
+      "summary": "Verified 10,000 free monthly CPU seconds with no base platform fee and tiered runtime rates starting at $0.00012/CPU second.",
+      "url": "https://latenode.com/pricing"
+    },
+    {
+      "id": "seed-activepieces-credits",
+      "date": "2026-11-28",
+      "toolSlug": "activepieces",
+      "toolName": "Activepieces",
+      "type": "pricing-watch",
+      "title": "Activepieces flat-rate Cloud credit tiers verified",
+      "summary": "Cloud Free remains at 1,000 credits/mo while Plus stays $20/mo flat for 10,000 credits alongside the MIT self-hosted edition.",
+      "url": "https://www.activepieces.com/pricing"
+    },
+    {
+      "id": "seed-gumloop-pro",
+      "date": "2026-11-28",
+      "toolSlug": "gumloop",
+      "toolName": "Gumloop",
+      "type": "pricing-watch",
+      "title": "Gumloop Pro starts at $37/mo with 20,000 credits",
+      "summary": "Confirmed retirement of permanent free plan in favor of a 14-day Pro trial with unlimited team seats and BYOK model support.",
+      "url": "https://www.gumloop.com/pricing"
+    },
+    {
+      "id": "gh-n8n-io-n8n-n8n@2.49.8",
+      "date": "2026-11-27",
+      "toolSlug": "n8n-cloud",
+      "toolName": "n8n",
+      "type": "release",
+      "title": "n8n v2.49.8 released",
+      "summary": "n8n Cloud published release n8n@2.49.8. Review official GitHub release notes for details.",
+      "url": "https://github.com/n8n-io/n8n/releases/tag/n8n%402.49.8"
+    },
+    {
+      "id": "gh-activepieces-activepieces-0.94.0",
+      "date": "2026-11-25",
+      "toolSlug": "activepieces",
+      "toolName": "Activepieces",
+      "type": "release",
+      "title": "Activepieces 0.94.0 released",
+      "summary": "Highlights Process in Batches – a new step that splits a long list into batches, runs each batch as its own run in parallel, and continues when every batch has finished. Docs Faster code steps – De...",
+      "url": "https://github.com/activepieces/activepieces/releases/tag/0.94.0"
+    },
+    {
+      "id": "gh-langgenius-dify-1.20.0",
+      "date": "2026-11-18",
+      "toolSlug": "dify",
+      "toolName": "Dify",
+      "type": "release",
+      "title": "Dify 1.20.0 released",
+      "summary": "Dify 1.20.0 keeps your traces flowing and your knowledge bases safer. Export traces to any OpenTelemetry collector, keep Langfuse working after its legacy ingestion endpoint retirement, and scan up...",
+      "url": "https://github.com/langgenius/dify/releases/tag/1.20.0"
+    }
+  ]
+}

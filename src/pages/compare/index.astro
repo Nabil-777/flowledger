@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateDisclosure from '../../components/AffiliateDisclosure.astro';
+import { getAllComparisons } from '../../lib/comparisons';
+import { formatMoney } from '../../lib/pricing-engine';
+
+const comparisons = getAllComparisons();
+---
+
+<BaseLayout
+  title="Workflow Automation & AI Agent Head-to-Head Comparisons (2026)"
+  description="Compare Zapier, Make, n8n, Activepieces, Latenode, Pabbly Connect, Gumloop, Pipedream, Lindy, Dify, and Windmill side-by-side with exact monthly cost math."
+>
+  <section class="max-w-3xl">
+    <h1 class="text-3xl font-bold tracking-tight text-ink">
+      Head-to-head platform comparisons
+    </h1>
+    <p class="mt-2 text-base text-ink-muted">
+      All {comparisons.length} matchups are calculated from verified vendor billing units at 8,000 six-step workflows per month (annual billing). Open any comparison to test custom volumes with an interactive duel calculator.
+    </p>
+  </section>
+
+  <div class="mt-5">
+    <AffiliateDisclosure compact />
+  </div>
+
+  <div class="mt-6 overflow-hidden rounded-lg border border-line bg-surface">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-line bg-slate-50 text-xs font-medium text-ink-muted">
+          <tr>
+            <th class="px-4 py-3 sm:px-6">Comparison</th>
+            <th class="px-4 py-3">Platform A (8k × 6)</th>
+            <th class="px-4 py-3">Platform B (8k × 6)</th>
+            <th class="px-4 py-3">Cost winner</th>
+            <th class="px-4 py-3 text-right sm:px-6">Open</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          {comparisons.map((comp) => {
+            const agency = comp.benchmarks[1];
+            const winnerName =
+              agency.winner === 'A'
+                ? comp.toolA.shortName
+                : agency.winner === 'B'
+                  ? comp.toolB.shortName
+                  : 'Even';
+            return (
+              <tr class="hover:bg-slate-50/60">
+                <td class="px-4 py-3.5 sm:px-6">
+                  <a href={`/compare/${comp.slug}`} class="font-semibold text-ink hover:text-accent">
+                    {comp.toolA.name} vs {comp.toolB.name}
+                  </a>
+                  <p class="mt-0.5 max-w-md text-xs text-ink-muted line-clamp-1">
+                    {comp.headline}
+                  </p>
+                </td>
+                <td class="px-4 py-3.5 font-mono text-xs tabular-nums text-ink sm:text-sm">
+                  {formatMoney(agency.costA.monthlyCost)}/mo
+                </td>
+                <td class="px-4 py-3.5 font-mono text-xs tabular-nums text-ink sm:text-sm">
+                  {formatMoney(agency.costB.monthlyCost)}/mo
+                </td>
+                <td class="px-4 py-3.5 text-xs sm:text-sm">
+                  {agency.winner === 'tie' ? (
+                    <span class="text-ink-muted">Even on price</span>
+                  ) : (
+                    <span class="font-medium text-savings">
+                      {winnerName} saves {agency.savingsPct}%
+                    </span>
+                  )}
+                </td>
+                <td class="px-4 py-3.5 text-right sm:px-6">
+                  <a
+                    href={`/compare/${comp.slug}`}
+                    class="text-xs font-medium text-accent hover:underline"
+                  >
+                    Compare
+                  </a>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</BaseLayout>

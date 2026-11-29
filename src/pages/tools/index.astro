@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateDisclosure from '../../components/AffiliateDisclosure.astro';
+import { formatCompactNumber, getAllTools, getCategoryLabel } from '../../lib/data';
+import { calculateToolCost, formatMoney } from '../../lib/pricing-engine';
+
+const tools = getAllTools();
+const sampleWorkload = {
+  runsPerMonth: 8000,
+  stepsPerWorkflow: 6,
+  hasAiSteps: false,
+  billingCycle: 'annual' as const,
+};
+---
+
+<BaseLayout
+  title="All Workflow Automation & AI Agent Platforms Compared"
+  description="Complete directory of 12 workflow automation and AI agent platforms with billing unit models, free tier limits, self-hosting licenses, and live GitHub activity."
+>
+  <section class="max-w-3xl">
+    <h1 class="text-3xl font-bold tracking-tight text-ink">
+      Tracked automation & AI agent platforms
+    </h1>
+    <p class="mt-2 text-base text-ink-muted">
+      Every platform in our ledger, audited for its real metering unit, free tier caps, self-hosting license, and estimated monthly invoice on an 8,000-run, 6-step workload.
+    </p>
+  </section>
+
+  <div class="mt-5">
+    <AffiliateDisclosure compact />
+  </div>
+
+  <div class="mt-6 overflow-hidden rounded-lg border border-line bg-surface">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-line bg-slate-50 text-xs font-medium text-ink-muted">
+          <tr>
+            <th class="px-4 py-3 sm:px-6">Platform</th>
+            <th class="px-4 py-3">Category</th>
+            <th class="px-4 py-3">Billing unit</th>
+            <th class="px-4 py-3">Free tier / trial</th>
+            <th class="px-4 py-3 text-right">8k × 6 est.</th>
+            <th class="px-4 py-3 text-right">GitHub</th>
+            <th class="px-4 py-3 text-right sm:px-6">Inspect</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          {tools.map((tool) => {
+            const est = calculateToolCost(tool, sampleWorkload);
+            return (
+              <tr class="hover:bg-slate-50/60">
+                <td class="px-4 py-4 sm:px-6">
+                  <a href={`/tools/${tool.slug}`} class="font-semibold text-ink hover:text-accent">
+                    {tool.name}
+                  </a>
+                  <p class="mt-0.5 max-w-xs text-xs text-ink-muted">{tool.tagline}</p>
+                </td>
+                <td class="px-4 py-4 text-xs text-ink-muted">
+                  <span class="rounded border border-line bg-slate-50 px-2 py-0.5 font-medium text-ink">
+                    {getCategoryLabel(tool.category)}
+                  </span>
+                </td>
+                <td class="px-4 py-4 text-xs text-ink">
+                  {tool.billing.unitLabel}
+                </td>
+                <td class="px-4 py-4 max-w-xs text-xs text-ink-muted">
+                  {tool.freeTierSummary}
+                </td>
+                <td class="px-4 py-4 text-right font-mono text-sm font-semibold tabular-nums text-ink">
+                  {formatMoney(est.monthlyCost)}/mo
+                </td>
+                <td class="px-4 py-4 text-right font-mono text-xs tabular-nums text-ink-muted">
+                  {tool.github ? `${formatCompactNumber(tool.github.stars)} ★` : 'Closed'}
+                </td>
+                <td class="px-4 py-4 text-right sm:px-6">
+                  <div class="flex flex-col items-end gap-1 text-xs">
+                    <a href={`/tools/${tool.slug}`} class="font-medium text-accent hover:underline">
+                      Pricing & review
+                    </a>
+                    <a href={`/alternatives/${tool.slug}`} class="text-ink-muted hover:text-ink hover:underline">
+                      Alternatives
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</BaseLayout>
