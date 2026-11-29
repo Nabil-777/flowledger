@@ -16,7 +16,8 @@ const TOOLS_PATH = path.join(ROOT, 'data/tools.json');
 const COMPARISONS_PATH = path.join(ROOT, 'data/comparisons.json');
 
 const MAX_BATCH_PER_RUN = Number(process.env.AI_BATCH_LIMIT || 3);
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
+const REQUEST_TIMEOUT_MS = 25_000;
 const today = new Date().toISOString().slice(0, 10);
 
 const VerdictResponseSchema = z.object({
@@ -72,17 +73,32 @@ Return strictly valid JSON matching this schema:
 }`;
 
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.3,
-        responseMimeType: 'application/json',
-      },
-    }),
-  });
+  let res;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    try {
+      res = await fetch(endpoint, {
+        method: 'POST',
+        signal: controller.signal,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.3,
+            responseMimeType: 'application/json',
+          },
+        }),
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+    if (res.status === 503 && attempt === 1) {
+      await new Promise((r) => setTimeout(r, 2500));
+      continue;
+    }
+    break;
+  }
 
   if (!res.ok) {
     const body = await res.text();

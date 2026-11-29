@@ -1,36 +1,126 @@
 {
   "updatedAt": "2026-11-29",
   "featuredPairs": [
-    ["zapier", "make"],
-    ["zapier", "n8n-cloud"],
-    ["zapier", "n8n-self-hosted"],
-    ["make", "n8n-cloud"],
-    ["n8n-cloud", "n8n-self-hosted"],
-    ["zapier", "activepieces"],
-    ["make", "activepieces"],
-    ["n8n-cloud", "activepieces"],
-    ["n8n-self-hosted", "activepieces"],
-    ["zapier", "pabbly-connect"],
-    ["make", "pabbly-connect"],
-    ["zapier", "latenode"],
-    ["make", "latenode"],
-    ["n8n-cloud", "latenode"],
-    ["n8n-cloud", "gumloop"],
-    ["zapier", "gumloop"],
-    ["make", "gumloop"],
-    ["n8n-cloud", "dify"],
-    ["gumloop", "dify"],
-    ["gumloop", "lindy"],
-    ["zapier", "lindy"],
-    ["n8n-cloud", "lindy"],
-    ["zapier", "pipedream"],
-    ["make", "pipedream"],
-    ["n8n-cloud", "pipedream"],
-    ["n8n-self-hosted", "windmill"],
-    ["pipedream", "windmill"],
-    ["dify", "windmill"],
-    ["activepieces", "pabbly-connect"],
-    ["latenode", "activepieces"]
+    [
+      "zapier",
+      "make"
+    ],
+    [
+      "zapier",
+      "n8n-cloud"
+    ],
+    [
+      "zapier",
+      "n8n-self-hosted"
+    ],
+    [
+      "make",
+      "n8n-cloud"
+    ],
+    [
+      "n8n-cloud",
+      "n8n-self-hosted"
+    ],
+    [
+      "zapier",
+      "activepieces"
+    ],
+    [
+      "make",
+      "activepieces"
+    ],
+    [
+      "n8n-cloud",
+      "activepieces"
+    ],
+    [
+      "n8n-self-hosted",
+      "activepieces"
+    ],
+    [
+      "zapier",
+      "pabbly-connect"
+    ],
+    [
+      "make",
+      "pabbly-connect"
+    ],
+    [
+      "zapier",
+      "latenode"
+    ],
+    [
+      "make",
+      "latenode"
+    ],
+    [
+      "n8n-cloud",
+      "latenode"
+    ],
+    [
+      "n8n-cloud",
+      "gumloop"
+    ],
+    [
+      "zapier",
+      "gumloop"
+    ],
+    [
+      "make",
+      "gumloop"
+    ],
+    [
+      "n8n-cloud",
+      "dify"
+    ],
+    [
+      "gumloop",
+      "dify"
+    ],
+    [
+      "gumloop",
+      "lindy"
+    ],
+    [
+      "zapier",
+      "lindy"
+    ],
+    [
+      "n8n-cloud",
+      "lindy"
+    ],
+    [
+      "zapier",
+      "pipedream"
+    ],
+    [
+      "make",
+      "pipedream"
+    ],
+    [
+      "n8n-cloud",
+      "pipedream"
+    ],
+    [
+      "n8n-self-hosted",
+      "windmill"
+    ],
+    [
+      "pipedream",
+      "windmill"
+    ],
+    [
+      "dify",
+      "windmill"
+    ],
+    [
+      "activepieces",
+      "pabbly-connect"
+    ],
+    [
+      "latenode",
+      "activepieces"
+    ]
   ],
   "overrides": {
     "zapier-vs-make": {
@@ -164,6 +254,44 @@
       "migrationNote": "Many production teams run both together: Dify handles the RAG/LLM inference endpoint, while n8n orchestrates the surrounding triggers, CRM lookups, and downstream webhooks.",
       "updatedAt": "2026-11-29",
       "source": "curated"
+    },
+    "make-vs-activepieces": {
+      "slug": "make-vs-activepieces",
+      "toolA": "make",
+      "toolB": "activepieces",
+      "headline": "Make offers cheaper high-volume cloud tiers, while Activepieces provides an MIT self-hosted alternative.",
+      "summary": "Both platforms bill by credits, but Make uses a module-execution model starting at $9/mo annually for 10K credits, whereas Activepieces starts at $20/mo and features true open-source self-hosting under the MIT license. Activepieces has 300+ integrations compared to Make's 2,000+, but includes built-in TypeScript piece support.",
+      "chooseAWhen": [
+        "You need access to a larger ecosystem of 2,000+ native integrations",
+        "You require lower-cost cloud pricing for high-volume multi-step execution"
+      ],
+      "chooseBWhen": [
+        "You require an MIT open-source license for self-hosting and custom code extensibility",
+        "You prefer a clean, linear builder interface powered by TypeScript pieces"
+      ],
+      "migrationNote": "Watch out for credit consumption differences: Make burns credits per module execution and iterator loop, while Activepieces cloud plans have distinct overage rates and a steep price jump for the Team tier.",
+      "updatedAt": "2026-11-29",
+      "source": "ai-synthesized"
+    },
+    "n8n-cloud-vs-activepieces": {
+      "slug": "n8n-cloud-vs-activepieces",
+      "toolA": "n8n-cloud",
+      "toolB": "activepieces",
+      "headline": "n8n bills full workflow runs while Activepieces meters cloud credits.",
+      "summary": "n8n Cloud prices by workflow execution rather than individual steps, making complex automation cheaper, whereas Activepieces offers a permanent free cloud tier and an MIT open-source license. However, n8n scales higher tiers more cost-efficiently for multi-step agents, while Activepieces provides a simpler linear builder.",
+      "chooseAWhen": [
+        "You run complex, multi-step workflows with numerous nodes where execution-based billing saves money.",
+        "You need first-class LangChain AI agent nodes, memory, vector stores, and MCP tools.",
+        "You require advanced JavaScript and Python code nodes with Docker self-hosting options."
+      ],
+      "chooseBWhen": [
+        "You need a permanent free cloud tier for low-volume or testing workloads.",
+        "You require a true MIT license for commercial embedding and unrestricted self-hosting.",
+        "You prefer a clean, Zapier-like linear builder that non-engineers learn quickly."
+      ],
+      "migrationNote": "Switching from n8n to Activepieces means moving from full-workflow execution billing to credit-based metering, which can increase costs for long 15+ step workflows. Conversely, moving to n8n removes the permanent free cloud tier, leaving only a 14-day trial before paid tiers or self-hosting.",
+      "updatedAt": "2026-11-29",
+      "source": "ai-synthesized"
     }
   }
 }
