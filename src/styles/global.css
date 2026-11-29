@@ -96,3 +96,21 @@ input[type="range"].ledger-slider::-moz-range-thumb {
     animation-duration: 0.01ms !important;
   }
 }
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+  }
+
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+}

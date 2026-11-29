@@ -43,10 +43,10 @@ const jsonLd = {
   {/* Hero: crisp analytical intro + immediately above-the-fold live cost ledger */}
   <section class="max-w-3xl">
     <h1 class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-      See what your automation workflows actually cost per month
+      See what your automation workflows & AI agents actually cost
     </h1>
     <p class="mt-3 text-base leading-relaxed text-ink-muted">
-      Zapier bills per action task, Make bills per module credit, n8n bills per full execution, and Latenode meters CPU seconds. Compare real monthly invoices across {tools.length} workflow and AI agent platforms before you migrate or scale.
+      Compare real monthly platform invoices plus direct OpenAI, Claude, Gemini, and DeepSeek API token bills across {tools.length} workflow platforms using exact vendor billing math.
     </p>
   </section>
 
@@ -58,6 +58,26 @@ const jsonLd = {
   <div class="mt-6">
     <PricingCalculator client:load tools={tools} initialPresetId="agency" />
   </div>
+
+  {/* v2 Callout: Zapier Migration ROI & Boss/CFO Brief */}
+  <section class="mt-8 rounded-lg border border-teal-200 bg-accent-soft p-5 sm:p-6">
+    <div class="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+      <div class="max-w-2xl">
+        <h2 class="text-base font-semibold text-ink sm:text-lg">
+          Paying $200+/mo on Zapier? Generate a CFO migration ROI brief
+        </h2>
+        <p class="mt-1 text-sm text-ink-muted">
+          Enter your current invoice, active workflow count, and team hourly rate to calculate exact break-even payback days, 3-year savings, and a copyable email/PDF report for leadership.
+        </p>
+      </div>
+      <a
+        href="/roi-calculator"
+        class="inline-flex shrink-0 items-center justify-center rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
+      >
+        Open ROI brief generator
+      </a>
+    </div>
+  </section>
 
   {/* Why billing units diverge — concise analytical breakdown */}
   <section class="mt-14">

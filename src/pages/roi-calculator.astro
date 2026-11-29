@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AffiliateDisclosure from '../components/AffiliateDisclosure.astro';
+import MigrationRoiCalculator from '../components/MigrationRoiCalculator';
+import { SITE } from '../config/site';
+import { getAllTools } from '../lib/data';
+
+const tools = getAllTools();
+
+const faqs = [
+  {
+    question: 'How long does it take to break even after migrating off Zapier?',
+    answer:
+      'For teams paying $250–$500/month on Zapier, migrating 8–10 core workflows to Make, n8n Cloud, or self-hosted n8n typically pays back engineering labor in 30 to 90 days—generating 200% to 600%+ net Year-1 ROI.',
+  },
+  {
+    question: 'Should we migrate every single Zap at once?',
+    answer:
+      'No. In most organizations, 20% of workflows consume 80% of monthly tasks. Migrate your top 2–3 highest-volume multi-step Zaps first, run them in parallel for 48 hours, then downgrade your Zapier plan before the next billing cycle.',
+  },
+  {
+    question: 'Does self-hosting n8n include extra engineering setup time?',
+    answer:
+      'Yes. Our ROI engine automatically adds 2 hours of one-time Docker, SSL, and backup setup effort for self-hosted platforms so your break-even payback period reflects real labor.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@type': 'WebApplication',
+    name: `${SITE.name} Zapier Migration ROI Calculator`,
+    url: `${SITE.url}/roi-calculator/`,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any',
+    description:
+      'Calculate exact annual savings, migration labor cost, and break-even payback days when switching from Zapier to Make, n8n, Activepieces, Latenode, or Pabbly Connect.',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Zapier Migration ROI Calculator & CFO Brief (2026)"
+  description="Enter your monthly Zapier invoice to calculate exact annual savings, migration payback days, Year-1 ROI, and generate a ready-to-send CFO migration brief."
+  jsonLd={jsonLd}
+>
+  <section class="max-w-3xl">
+    <h1 class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+      Zapier migration ROI & CFO brief generator
+    </h1>
+    <p class="mt-3 text-base leading-relaxed text-ink-muted">
+      Enter your current monthly bill and engineering hourly rate to see real payback days, 3-year savings, and a copyable business case for migrating to Make, n8n, Activepieces, Latenode, or Pabbly Connect.
+    </p>
+  </section>
+
+  <div class="no-print mt-5">
+    <AffiliateDisclosure compact />
+  </div>
+
+  <div class="mt-6">
+    <MigrationRoiCalculator client:load tools={tools} />
+  </div>
+
+  <section class="no-print mt-12 max-w-3xl">
+    <h2 class="text-xl font-semibold tracking-tight text-ink">
+      Migration ROI questions
+    </h2>
+    <div class="mt-4 divide-y divide-line rounded-lg border border-line bg-surface">
+      {faqs.map((faq) => (
+        <div class="p-5">
+          <h3 class="text-sm font-semibold text-ink">{faq.question}</h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-ink-muted">{faq.answer}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

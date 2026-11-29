@@ -1,0 +1,95 @@
+{
+  "updatedAt": "2026-11-29",
+  "models": [
+    {
+      "id": "openai-economy",
+      "name": "OpenAI Economy (GPT Mini)",
+      "provider": "OpenAI",
+      "tier": "economy",
+      "inputPer1M": 0.1,
+      "outputPer1M": 0.5,
+      "cachedInputDiscount": 0.85,
+      "notes": "High-volume extraction, classification, and routing steps"
+    },
+    {
+      "id": "claude-haiku",
+      "name": "Claude Haiku (Fast)",
+      "provider": "Anthropic",
+      "tier": "economy",
+      "inputPer1M": 0.1,
+      "outputPer1M": 0.5,
+      "cachedInputDiscount": 0.9,
+      "notes": "Low-latency JSON parsing, triage, and high-throughput agents"
+    },
+    {
+      "id": "deepseek-flash",
+      "name": "DeepSeek Flash",
+      "provider": "DeepSeek",
+      "tier": "economy",
+      "inputPer1M": 0.15,
+      "outputPer1M": 0.6,
+      "cachedInputDiscount": 0.95,
+      "notes": "Ultra-low-cost off-peak inference with steep cache discounts"
+    },
+    {
+      "id": "gemini-flash-lite",
+      "name": "Gemini Flash-Lite",
+      "provider": "Google",
+      "tier": "economy",
+      "inputPer1M": 0.25,
+      "outputPer1M": 1.5,
+      "cachedInputDiscount": 0.75,
+      "notes": "Fast structured output and large-context document extraction"
+    },
+    {
+      "id": "gemini-flash",
+      "name": "Gemini Flash",
+      "provider": "Google",
+      "tier": "balanced",
+      "inputPer1M": 0.75,
+      "outputPer1M": 3.75,
+      "cachedInputDiscount": 0.9,
+      "notes": "Balanced multimodal & agentic tool calling"
+    },
+    {
+      "id": "openai-balanced",
+      "name": "OpenAI Balanced (GPT Standard)",
+      "provider": "OpenAI",
+      "tier": "balanced",
+      "inputPer1M": 2.0,
+      "outputPer1M": 10.0,
+      "cachedInputDiscount": 0.9,
+      "notes": "Everyday production drafting, enrichment, and tool use"
+    },
+    {
+      "id": "claude-sonnet",
+      "name": "Claude Sonnet (Balanced)",
+      "provider": "Anthropic",
+      "tier": "balanced",
+      "inputPer1M": 2.0,
+      "outputPer1M": 10.0,
+      "cachedInputDiscount": 0.9,
+      "notes": "Production standard for coding, research, and autonomous agents"
+    },
+    {
+      "id": "claude-opus",
+      "name": "Claude Opus (Heavy Reasoning)",
+      "provider": "Anthropic",
+      "tier": "flagship",
+      "inputPer1M": 4.0,
+      "outputPer1M": 20.0,
+      "cachedInputDiscount": 0.9,
+      "notes": "Complex multi-step planning, legal/financial synthesis"
+    },
+    {
+      "id": "frontier-pro",
+      "name": "Frontier Pro / Reasoning",
+      "provider": "OpenAI / Anthropic",
+      "tier": "flagship",
+      "inputPer1M": 8.0,
+      "outputPer1M": 40.0,
+      "cachedInputDiscount": 0.9,
+      "notes": "Maximum-depth autonomous reasoning and deep research agents"
+    }
+  ]
+}

@@ -1,12 +1,28 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronDown, ChevronUp, ExternalLink, Link2, Server, Sparkles } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Cpu,
+  ExternalLink,
+  Link2,
+  Server,
+  Sparkles,
+} from 'lucide-react';
 import type { Tool } from '../lib/schema';
 import {
-  calculateAllTools,
+  calculateToolCost,
   formatMoney,
   WORKLOAD_PRESETS,
+  type CostEstimate,
   type WorkloadInput,
 } from '../lib/pricing-engine';
+import {
+  calculateLlmCost,
+  LLM_MODELS,
+  TOKEN_PROFILES,
+  type TokenProfile,
+} from '../lib/llm-engine';
 import { buildOutboundUrl, trackOutboundClick } from '../config/site';
 
 interface PricingCalculatorProps {
@@ -16,10 +32,15 @@ interface PricingCalculatorProps {
   initialPresetId?: string;
 }
 
-/**
- * Logarithmic slider stops for monthly runs so users can adjust smoothly
- * between 500 runs/mo and 100,000 runs/mo without cramping the low end.
- */
+interface CombinedRow {
+  tool: Tool;
+  estimate: CostEstimate;
+  llmMonthlyCost: number;
+  totalMonthlyCost: number;
+  effectiveTotalPer1k: number;
+  isLlmBundled: boolean;
+}
+
 const RUN_STOPS = [
   500, 1000, 1500, 2500, 4000, 5000, 8000, 10000, 15000, 20000, 30000, 40000,
   60000, 80000, 100000,
@@ -36,6 +57,10 @@ function nearestStopIndex(runs: number): number {
     }
   });
   return closestIdx;
+}
+
+function round2(n: number): number {
+  return Math.round(n * 100) / 100;
 }
 
 export default function PricingCalculator({
@@ -55,6 +80,13 @@ export default function PricingCalculator({
   const [hasAiSteps, setHasAiSteps] = useState<boolean>(defaultPreset.hasAiSteps);
   const [billingCycle, setBillingCycle] = useState<'annual' | 'monthly'>('annual');
   const [openSourceOnly, setOpenSourceOnly] = useState<boolean>(false);
+
+  // LLM API Token Cost Controls (active when hasAiSteps is ON)
+  const [llmModelId, setLlmModelId] = useState<string>('claude-sonnet');
+  const [aiCallsPerRun, setAiCallsPerRun] = useState<number>(2);
+  const [tokenProfileId, setTokenProfileId] = useState<TokenProfile['id']>('medium');
+  const [usePromptCaching, setUsePromptCaching] = useState<boolean>(false);
+
   const [expandedSlug, setExpandedSlug] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const hasHydratedUrl = useRef<boolean>(false);
@@ -74,7 +106,7 @@ export default function PricingCalculator({
     [runsPerMonth, stepsPerWorkflow, hasAiSteps]
   );
 
-  // Hydrate calculator parameters from shareable URL (?runs=20000&steps=10&ai=1&cycle=monthly&oss=1)
+  // Hydrate full calculator + LLM parameters from shareable URL
   useEffect(() => {
     if (typeof window === 'undefined' || hasHydratedUrl.current) return;
     hasHydratedUrl.current = true;
@@ -86,6 +118,10 @@ export default function PricingCalculator({
     const aiParam = params.get('ai');
     const cycleParam = params.get('cycle');
     const ossParam = params.get('oss');
+    const modelParam = params.get('model');
+    const callsParam = Number(params.get('calls'));
+    const ctxParam = params.get('ctx');
+    const cacheParam = params.get('cache');
 
     let customized = false;
     if (!Number.isNaN(runsParam) && runsParam >= 100) {
@@ -111,32 +147,64 @@ export default function PricingCalculator({
       setOpenSourceOnly(true);
       customized = true;
     }
+    if (modelParam && LLM_MODELS.some((m) => m.id === modelParam)) {
+      setLlmModelId(modelParam);
+      customized = true;
+    }
+    if (!Number.isNaN(callsParam) && callsParam >= 1 && callsParam <= 10) {
+      setAiCallsPerRun(Math.round(callsParam));
+      customized = true;
+    }
+    if (ctxParam === 'short' || ctxParam === 'medium' || ctxParam === 'long') {
+      setTokenProfileId(ctxParam);
+      customized = true;
+    }
+    if (cacheParam === '1' || cacheParam === 'true') {
+      setUsePromptCaching(true);
+      customized = true;
+    }
     if (customized) {
       hasUserInteracted.current = true;
     }
   }, [isDuelMode]);
 
-  // Keep query string synced after user adjusts controls for effortless sharing
-  useEffect(() => {
-    if (typeof window === 'undefined' || !hasUserInteracted.current) return;
+  const buildQueryParams = () => {
     const params = new URLSearchParams();
     params.set('runs', String(runsPerMonth));
     params.set('steps', String(stepsPerWorkflow));
-    if (hasAiSteps) params.set('ai', '1');
+    if (hasAiSteps) {
+      params.set('ai', '1');
+      params.set('model', llmModelId);
+      params.set('calls', String(aiCallsPerRun));
+      params.set('ctx', tokenProfileId);
+      if (usePromptCaching) params.set('cache', '1');
+    }
     if (billingCycle === 'monthly') params.set('cycle', 'monthly');
     if (!isDuelMode && openSourceOnly) params.set('oss', '1');
+    return params;
+  };
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !hasUserInteracted.current) return;
+    const params = buildQueryParams();
     const nextUrl = `${window.location.pathname}?${params.toString()}`;
     window.history.replaceState(null, '', nextUrl);
-  }, [runsPerMonth, stepsPerWorkflow, hasAiSteps, billingCycle, openSourceOnly, isDuelMode]);
+  }, [
+    runsPerMonth,
+    stepsPerWorkflow,
+    hasAiSteps,
+    billingCycle,
+    openSourceOnly,
+    llmModelId,
+    aiCallsPerRun,
+    tokenProfileId,
+    usePromptCaching,
+    isDuelMode,
+  ]);
 
   const handleCopyShareLink = async () => {
     if (typeof window === 'undefined') return;
-    const params = new URLSearchParams();
-    params.set('runs', String(runsPerMonth));
-    params.set('steps', String(stepsPerWorkflow));
-    if (hasAiSteps) params.set('ai', '1');
-    if (billingCycle === 'monthly') params.set('cycle', 'monthly');
-    if (!isDuelMode && openSourceOnly) params.set('oss', '1');
+    const params = buildQueryParams();
     const shareUrl = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
     window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
 
@@ -159,6 +227,17 @@ export default function PricingCalculator({
     [runsPerMonth, stepsPerWorkflow, hasAiSteps, billingCycle]
   );
 
+  const llmEstimate = useMemo(() => {
+    if (!hasAiSteps) return null;
+    return calculateLlmCost({
+      runsPerMonth,
+      modelId: llmModelId,
+      aiCallsPerRun,
+      tokenProfileId,
+      usePromptCaching,
+    });
+  }, [hasAiSteps, runsPerMonth, llmModelId, aiCallsPerRun, tokenProfileId, usePromptCaching]);
+
   const scopedTools = useMemo(() => {
     if (compareSlugs) {
       return tools.filter((t) => compareSlugs.includes(t.slug));
@@ -169,20 +248,40 @@ export default function PricingCalculator({
     return tools;
   }, [tools, compareSlugs, openSourceOnly]);
 
-  const rankedResults = useMemo(
-    () => calculateAllTools(scopedTools, workload),
-    [scopedTools, workload]
-  );
+  const computeRow = (tool: Tool): CombinedRow => {
+    const estimate = calculateToolCost(tool, workload);
+    const isLlmBundled = hasAiSteps && !tool.aiCapabilities.byokLlm;
+    const llmMonthlyCost =
+      hasAiSteps && llmEstimate && tool.aiCapabilities.byokLlm
+        ? llmEstimate.monthlyLlmCost
+        : 0;
+    const totalMonthlyCost = round2(estimate.monthlyCost + llmMonthlyCost);
+    const effectiveTotalPer1k = round2((totalMonthlyCost / runsPerMonth) * 1000);
 
-  // Reference baseline: Zapier if visible, otherwise most expensive platform in current view
+    return {
+      tool,
+      estimate,
+      llmMonthlyCost,
+      totalMonthlyCost,
+      effectiveTotalPer1k,
+      isLlmBundled,
+    };
+  };
+
+  const rankedResults: CombinedRow[] = useMemo(() => {
+    return scopedTools
+      .map(computeRow)
+      .sort((a, b) => a.totalMonthlyCost - b.totalMonthlyCost);
+  }, [scopedTools, workload, llmEstimate, hasAiSteps, runsPerMonth]);
+
   const zapierRow = useMemo(() => {
-    const all = calculateAllTools(tools, workload);
-    return all.find((r) => r.tool.slug === 'zapier') ?? all[all.length - 1];
-  }, [tools, workload]);
+    const zapTool = tools.find((t) => t.slug === 'zapier');
+    return zapTool ? computeRow(zapTool) : rankedResults[rankedResults.length - 1];
+  }, [tools, workload, llmEstimate, hasAiSteps, runsPerMonth, rankedResults]);
 
   const maxCost = useMemo(() => {
     const highest = rankedResults.reduce(
-      (acc, r) => Math.max(acc, r.estimate.monthlyCost),
+      (acc, r) => Math.max(acc, r.totalMonthlyCost),
       0
     );
     return Math.max(highest, 1);
@@ -199,12 +298,12 @@ export default function PricingCalculator({
   const priciest = rankedResults[rankedResults.length - 1];
   const annualSpread =
     cheapest && priciest
-      ? Math.round((priciest.estimate.monthlyCost - cheapest.estimate.monthlyCost) * 12)
+      ? Math.round((priciest.totalMonthlyCost - cheapest.totalMonthlyCost) * 12)
       : 0;
 
   return (
     <section
-      aria-label="Workflow pricing calculator"
+      aria-label="Workflow and LLM pricing calculator"
       className="rounded-lg border border-line bg-surface"
     >
       {/* Controls bar */}
@@ -214,15 +313,19 @@ export default function PricingCalculator({
             <h2 className="text-base font-semibold text-ink sm:text-lg">
               {isDuelMode
                 ? 'Interactive cost duel'
-                : 'Monthly workflow cost ledger'}
+                : 'Monthly workflow + LLM cost ledger'}
             </h2>
             <p className="mt-0.5 text-sm text-ink-muted">
-              Adjust monthly runs and step depth to compare real bills across different vendor metering units.
+              Adjust monthly runs, step depth, and LLM API tokens to compare real total invoices.
             </p>
           </div>
 
           {/* Preset pills */}
-          <div className="flex flex-wrap gap-1.5 lg:shrink-0 lg:flex-nowrap" role="group" aria-label="Workload presets">
+          <div
+            className="flex flex-wrap gap-1.5 lg:shrink-0 lg:flex-nowrap"
+            role="group"
+            aria-label="Workload presets"
+          >
             {WORKLOAD_PRESETS.map((preset) => {
               const isSelected = activePreset === preset.id;
               return (
@@ -359,7 +462,7 @@ export default function PricingCalculator({
                   className="h-4 w-4 rounded border-slate-300 accent-teal-700"
                 />
                 <Sparkles className="h-3.5 w-3.5 text-accent" />
-                Includes AI / LLM steps
+                Add LLM API token cost
               </label>
 
               {!isDuelMode && (
@@ -368,9 +471,9 @@ export default function PricingCalculator({
                     type="checkbox"
                     checked={openSourceOnly}
                     onChange={(e) => {
-                    hasUserInteracted.current = true;
-                    setOpenSourceOnly(e.target.checked);
-                  }}
+                      hasUserInteracted.current = true;
+                      setOpenSourceOnly(e.target.checked);
+                    }}
                     className="h-4 w-4 rounded border-slate-300 accent-teal-700"
                   />
                   <Server className="h-3.5 w-3.5 text-ink-muted" />
@@ -381,14 +484,146 @@ export default function PricingCalculator({
           </div>
         </div>
 
+        {/* LLM Token Cost Controls Drawer (Expands when AI toggle is active) */}
+        {hasAiSteps && llmEstimate && (
+          <div className="mt-5 rounded-md border border-amber-200/90 bg-amber-50/50 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-semibold text-ink">
+                <Cpu className="h-4 w-4 text-amber-700" />
+                <span>BYOK LLM API token estimator</span>
+              </div>
+              <div className="font-mono text-xs font-semibold text-amber-900 tabular-nums">
+                Est. LLM API bill: {formatMoney(llmEstimate.monthlyLlmCost)}/mo
+                {usePromptCaching && llmEstimate.cacheSavings > 0 && (
+                  <span className="ml-2 font-sans font-medium text-savings">
+                    (cache saves {formatMoney(llmEstimate.cacheSavings)}/mo)
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
+              <div className="lg:col-span-4">
+                <label
+                  htmlFor="llm-model-select"
+                  className="block text-[11px] font-medium text-ink-muted"
+                >
+                  Model provider & tier
+                </label>
+                <select
+                  id="llm-model-select"
+                  value={llmModelId}
+                  onChange={(e) => {
+                    hasUserInteracted.current = true;
+                    setLlmModelId(e.target.value);
+                  }}
+                  className="mt-1 w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none"
+                >
+                  <optgroup label="Economy (High-Volume)">
+                    {LLM_MODELS.filter((m) => m.tier === 'economy').map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name} (${m.inputPer1M} / ${m.outputPer1M} per 1M)
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Balanced (Production)">
+                    {LLM_MODELS.filter((m) => m.tier === 'balanced').map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name} (${m.inputPer1M} / ${m.outputPer1M} per 1M)
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Flagship (Heavy Reasoning)">
+                    {LLM_MODELS.filter((m) => m.tier === 'flagship').map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name} (${m.inputPer1M} / ${m.outputPer1M} per 1M)
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
+              </div>
+
+              <div className="lg:col-span-3">
+                <div className="flex items-baseline justify-between">
+                  <label
+                    htmlFor="ai-calls-slider"
+                    className="text-[11px] font-medium text-ink-muted"
+                  >
+                    LLM calls per run
+                  </label>
+                  <span className="font-mono text-xs font-semibold text-ink tabular-nums">
+                    {aiCallsPerRun} {aiCallsPerRun === 1 ? 'call' : 'calls'}
+                  </span>
+                </div>
+                <input
+                  id="ai-calls-slider"
+                  type="range"
+                  min={1}
+                  max={10}
+                  step={1}
+                  value={aiCallsPerRun}
+                  onChange={(e) => {
+                    hasUserInteracted.current = true;
+                    setAiCallsPerRun(Number(e.target.value));
+                  }}
+                  className="ledger-slider mt-2.5"
+                />
+              </div>
+
+              <div className="lg:col-span-3">
+                <label
+                  htmlFor="token-profile-select"
+                  className="block text-[11px] font-medium text-ink-muted"
+                >
+                  Tokens per LLM call
+                </label>
+                <select
+                  id="token-profile-select"
+                  value={tokenProfileId}
+                  onChange={(e) => {
+                    hasUserInteracted.current = true;
+                    setTokenProfileId(e.target.value as TokenProfile['id']);
+                  }}
+                  className="mt-1 w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none"
+                >
+                  {TOKEN_PROFILES.map((profile) => (
+                    <option key={profile.id} value={profile.id}>
+                      {profile.label} ({profile.summary})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex items-end lg:col-span-2">
+                <label className="inline-flex cursor-pointer items-center gap-2 pb-1.5 text-xs font-medium text-ink">
+                  <input
+                    type="checkbox"
+                    checked={usePromptCaching}
+                    onChange={(e) => {
+                      hasUserInteracted.current = true;
+                      setUsePromptCaching(e.target.checked);
+                    }}
+                    className="h-4 w-4 rounded border-slate-300 accent-amber-600"
+                  />
+                  Prompt cache
+                </label>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Instant summary strip + Shareable scenario button */}
         {cheapest && priciest && (
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-md bg-slate-50 px-3.5 py-2.5 text-xs text-ink-muted">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <span>
-                Lowest cost at this workload:{' '}
+                Lowest total bill:{' '}
                 <strong className="font-semibold text-ink">{cheapest.tool.name}</strong>{' '}
-                (<span className="font-mono font-medium text-savings">{formatMoney(cheapest.estimate.monthlyCost)}/mo</span>)
+                (
+                <span className="font-mono font-medium text-savings">
+                  {formatMoney(cheapest.totalMonthlyCost)}/mo
+                </span>
+                )
               </span>
               {annualSpread > 0 && (
                 <span>
@@ -396,6 +631,18 @@ export default function PricingCalculator({
                   <strong className="font-mono font-semibold text-savings">
                     save {formatMoney(annualSpread)}/year
                   </strong>
+                </span>
+              )}
+              {hasAiSteps && (
+                <span className="inline-flex items-center gap-3 text-[11px]">
+                  <span className="inline-flex items-center gap-1">
+                    <span className="inline-block h-2.5 w-2.5 rounded-xs bg-slate-700" />
+                    Platform
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="inline-block h-2.5 w-2.5 rounded-xs bg-amber-600" />
+                    LLM API
+                  </span>
                 </span>
               )}
             </div>
@@ -426,28 +673,48 @@ export default function PricingCalculator({
         {/* Table header (desktop) */}
         <div className="hidden grid-cols-12 items-center gap-4 bg-slate-50/70 px-6 py-2.5 text-xs font-medium text-ink-muted md:grid">
           <div className="col-span-3">Platform & billing unit</div>
-          <div className="col-span-3">Relative monthly cost</div>
-          <div className="col-span-2 text-right">Est. monthly</div>
+          <div className="col-span-3">
+            {hasAiSteps ? 'Platform + LLM split' : 'Relative monthly cost'}
+          </div>
+          <div className="col-span-2 text-right">
+            {hasAiSteps ? 'Est. total / mo' : 'Est. monthly'}
+          </div>
           <div className="col-span-4 text-right">Details & action</div>
         </div>
 
-        {rankedResults.map(({ tool, estimate }, index) => {
-          const widthPct =
+        {rankedResults.map((row, index) => {
+          const {
+            tool,
+            estimate,
+            llmMonthlyCost,
+            totalMonthlyCost,
+            effectiveTotalPer1k,
+            isLlmBundled,
+          } = row;
+
+          const platformWidthPct =
             estimate.monthlyCost === 0
-              ? 3
-              : Math.max(4, Math.min(100, Math.round((estimate.monthlyCost / maxCost) * 100)));
+              ? llmMonthlyCost > 0
+                ? 0
+                : 3
+              : Math.max(2, Math.min(100, (estimate.monthlyCost / maxCost) * 100));
+
+          const llmWidthPct =
+            llmMonthlyCost > 0
+              ? Math.max(2, Math.min(100 - platformWidthPct, (llmMonthlyCost / maxCost) * 100))
+              : 0;
 
           const savingsVsZapier =
             zapierRow && tool.slug !== 'zapier'
-              ? Math.round(zapierRow.estimate.monthlyCost - estimate.monthlyCost)
+              ? Math.round(zapierRow.totalMonthlyCost - totalMonthlyCost)
               : 0;
 
           const isExpanded = expandedSlug === tool.slug;
           const isTopPick = index === 0;
           const isMostExpensive =
             rankedResults.length > 2 &&
-            estimate.monthlyCost === maxCost &&
-            estimate.monthlyCost > 0;
+            totalMonthlyCost === maxCost &&
+            totalMonthlyCost > 0;
 
           const outboundUrl = buildOutboundUrl(
             tool.affiliateUrl,
@@ -488,28 +755,43 @@ export default function PricingCalculator({
                   </div>
                 </div>
 
-                {/* Col 2: Signature proportional cost bar */}
+                {/* Col 2: Signature proportional stacked cost bar */}
                 <div className="md:col-span-3">
-                  <div className="flex items-center gap-3">
-                    <div className="h-3 flex-1 overflow-hidden rounded-xs bg-slate-100">
+                  <div className="flex h-3 w-full overflow-hidden rounded-xs bg-slate-100">
+                    {platformWidthPct > 0 && (
                       <div
-                        className={`h-full rounded-xs transition-all duration-200 ${
+                        className={`h-full transition-all duration-200 ${
                           isTopPick
                             ? 'bg-accent'
                             : isMostExpensive
                               ? 'bg-red-700/80'
                               : 'bg-slate-700'
                         }`}
-                        style={{ width: `${widthPct}%` }}
+                        style={{ width: `${platformWidthPct}%` }}
                       />
-                    </div>
+                    )}
+                    {llmWidthPct > 0 && (
+                      <div
+                        className="h-full bg-amber-600 transition-all duration-200"
+                        style={{ width: `${llmWidthPct}%` }}
+                        title={`LLM API tokens: ${formatMoney(llmMonthlyCost)}/mo`}
+                      />
+                    )}
                   </div>
                   <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] text-ink-muted">
-                    <span className="font-mono tabular-nums">
-                      {estimate.isSelfHostedInfraOnly
-                        ? `${estimate.billableUnits.toLocaleString()} runs (flat VPS)`
-                        : `${estimate.billableUnits.toLocaleString()} ${estimate.unitLabel.toLowerCase()}`}
-                    </span>
+                    {hasAiSteps ? (
+                      <span className="font-mono tabular-nums">
+                        {isLlmBundled
+                          ? 'LLM bundled in credits'
+                          : `Tool ${formatMoney(estimate.monthlyCost)} + LLM ${formatMoney(llmMonthlyCost)}`}
+                      </span>
+                    ) : (
+                      <span className="font-mono tabular-nums">
+                        {estimate.isSelfHostedInfraOnly
+                          ? `${estimate.billableUnits.toLocaleString()} runs (flat VPS)`
+                          : `${estimate.billableUnits.toLocaleString()} ${estimate.unitLabel.toLowerCase()}`}
+                      </span>
+                    )}
                     {savingsVsZapier > 10 && !isDuelMode && (
                       <span className="font-medium text-savings tabular-nums">
                         Save {formatMoney(savingsVsZapier)}/mo
@@ -523,11 +805,11 @@ export default function PricingCalculator({
                   <span className="text-xs text-ink-muted md:hidden">Estimated monthly</span>
                   <div>
                     <div className="font-mono text-lg font-semibold text-ink tabular-nums">
-                      {formatMoney(estimate.monthlyCost)}
+                      {formatMoney(totalMonthlyCost)}
                       <span className="text-xs font-normal text-ink-muted">/mo</span>
                     </div>
                     <div className="font-mono text-[11px] text-ink-muted tabular-nums">
-                      {formatMoney(estimate.effectivePer1kRuns)} / 1k runs
+                      {formatMoney(effectiveTotalPer1k)} / 1k runs
                     </div>
                   </div>
                 </div>
@@ -579,12 +861,28 @@ export default function PricingCalculator({
                   <div className="grid gap-4 md:grid-cols-12">
                     <div className="md:col-span-7">
                       <div className="text-xs font-semibold text-ink">
-                        How this estimate is calculated
+                        Platform billing math ({formatMoney(estimate.monthlyCost)}/mo)
                       </div>
                       <p className="mt-1 font-mono text-xs text-ink">
                         {estimate.formulaSummary}
                       </p>
-                      <p className="mt-2 text-xs leading-relaxed text-ink-muted">
+
+                      {hasAiSteps && llmEstimate && (
+                        <div className="mt-3 rounded border border-amber-200/80 bg-amber-50/60 px-3 py-2">
+                          <div className="text-xs font-semibold text-ink">
+                            {isLlmBundled
+                              ? 'LLM API cost: bundled inside managed agent credits'
+                              : `LLM API token math (${formatMoney(llmMonthlyCost)}/mo)`}
+                          </div>
+                          <p className="mt-0.5 font-mono text-[11px] text-ink-muted">
+                            {isLlmBundled
+                              ? `${tool.name} does not expose BYOK API billing; model inference is metered inside its credit pool.`
+                              : `${llmEstimate.formulaSummary} -> In ${formatMoney(llmEstimate.inputCost)} + Out ${formatMoney(llmEstimate.outputCost)}`}
+                          </p>
+                        </div>
+                      )}
+
+                      <p className="mt-2.5 text-xs leading-relaxed text-ink-muted">
                         {tool.billing.unitExplanation}
                       </p>
                       {estimate.tierNote && (
@@ -624,12 +922,10 @@ export default function PricingCalculator({
                           {tool.shortName} alternatives
                         </a>
                         <a
-                          href={tool.pricingUrl}
-                          target="_blank"
-                          rel="nofollow noopener noreferrer"
-                          className="text-ink-muted hover:text-ink hover:underline"
+                          href={`/roi-calculator?target=${tool.slug}`}
+                          className="font-medium text-ink-muted hover:text-ink hover:underline"
                         >
-                          Official pricing page
+                          Migration ROI brief
                         </a>
                       </div>
                     </div>
@@ -642,9 +938,18 @@ export default function PricingCalculator({
       </div>
 
       {/* Footer note inside calculator */}
-      <div className="border-t border-line bg-slate-50/50 px-4 py-3 text-xs text-ink-muted sm:px-6">
-        BYOK LLM token usage (OpenAI, Anthropic, Gemini) is excluded when tools connect directly to your own API key. Click any platform's{' '}
-        <strong className="font-medium text-ink">Inspect math</strong> toggle to audit the exact unit conversion.
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-slate-50/50 px-4 py-3 text-xs text-ink-muted sm:px-6">
+        <span>
+          {hasAiSteps
+            ? 'Combined mode adds direct OpenAI / Anthropic / Gemini / DeepSeek API token bills to BYOK platforms.'
+            : 'Toggle "Add LLM API token cost" above to combine OpenAI, Claude, or Gemini token bills with platform fees.'}
+        </span>
+        <a
+          href="/roi-calculator"
+          className="font-medium text-accent hover:underline"
+        >
+          Build a CFO Migration ROI Brief
+        </a>
       </div>
     </section>
   );
