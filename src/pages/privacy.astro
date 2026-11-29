@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { DATA_UPDATED_AT } from '../lib/data';
+---
+
+<BaseLayout
+  title="Privacy Policy & FTC Affiliate Disclosure"
+  description="Privacy policy, analytics practices, cookie usage, and FTC affiliate disclosure for SaaSBurn (saasburn.com)."
+>
+  <article class="max-w-3xl space-y-6">
+    <header>
+      <h1 class="text-3xl font-bold tracking-tight text-ink">
+        Privacy policy & affiliate disclosure
+      </h1>
+      <p class="mt-2 text-xs text-ink-muted">
+        Effective date: <time datetime={DATA_UPDATED_AT} class="font-mono text-ink">{DATA_UPDATED_AT}</time>
+      </p>
+    </header>
+
+    <section class="space-y-3 text-sm leading-relaxed text-ink-muted">
+      <h2 class="text-lg font-semibold text-ink">1. Information we collect</h2>
+      <p>
+        You can use all {SITE.name} pricing calculators, comparisons, and methodology guides without creating an account or submitting personal data. Calculator inputs (monthly workflow runs, step counts, and toggles) are computed locally in your browser and reflected only in optional shareable URL parameters.
+      </p>
+      <p>
+        If you voluntarily subscribe to our pricing-change alert list, we collect only the email address you submit for the sole purpose of sending pricing drift and ecosystem release updates. You may unsubscribe in one click at any time, and we never sell or rent subscriber email addresses.
+      </p>
+    </section>
+
+    <section class="space-y-3 text-sm leading-relaxed text-ink-muted">
+      <h2 class="text-lg font-semibold text-ink">2. Analytics & cookies</h2>
+      <p>
+        We use privacy-friendly web performance and aggregate traffic analytics (Vercel Web Analytics and Speed Insights) to understand which comparison pages and calculators are useful, measure Core Web Vitals, and detect broken routes. Aggregate visitor metrics do not track you across unrelated third-party websites.
+      </p>
+      <p>
+        When you click an outbound partner link to a third-party SaaS vendor or cloud hosting provider, that vendor may set referral attribution cookies on their own domain in accordance with their respective privacy policy.
+      </p>
+    </section>
+
+    <section class="space-y-3 text-sm leading-relaxed text-ink-muted">
+      <h2 class="text-lg font-semibold text-ink">3. FTC affiliate & partner disclosure</h2>
+      <p>
+        In compliance with Federal Trade Commission (FTC) guidelines, please note that {SITE.name} participates in partner and affiliate programs with select software and infrastructure providers. When you click links marked with referral parameters and subsequently purchase a subscription, we may receive a referral commission at zero additional cost to you.
+      </p>
+      <p>
+        Affiliate partnerships never alter our deterministic unit formulas, cost rankings, or coverage of free self-hosted open-source alternatives. Tools without affiliate programs (such as Zapier or Pipedream) are modeled using the exact same mathematical rules as partner platforms.
+      </p>
+    </section>
+
+    <section class="space-y-3 text-sm leading-relaxed text-ink-muted">
+      <h2 class="text-lg font-semibold text-ink">4. Contact & data requests</h2>
+      <p>
+        For privacy inquiries, data deletion requests, or corrections to vendor pricing records, email <a href={`mailto:${SITE.email}`} class="font-medium text-accent hover:underline">{SITE.email}</a> or visit our <a href="/contact" class="font-medium text-accent hover:underline">contact page</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

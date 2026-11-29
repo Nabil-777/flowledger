@@ -6,7 +6,7 @@ export const SITE = {
   name: 'SaaSBurn',
   tagline: 'Workflow & AI SaaS pricing intelligence',
   description:
-    'Stop overpaying for automation. Compare real monthly bills across Zapier, Make, n8n, Activepieces, Latenode, Gumloop, Pipedream, Lindy, Dify, and Windmill using exact billing unit math.',
+    'Compare real monthly workflow costs across Zapier, Make, n8n, Activepieces, Latenode, Gumloop, Lindy, and Dify using exact billing unit math.',
   url: 'https://www.saasburn.com',
   email: 'hello@saasburn.com',
   twitterHandle: '@saasburn',

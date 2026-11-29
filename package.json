@@ -14,6 +14,7 @@
     "sync:github": "node scripts/sync-github.mjs",
     "sync:pricing": "node scripts/check-pricing-drift.mjs",
     "sync:ai": "node scripts/generate-ai-verdicts.mjs",
+    "sync:indexnow": "node scripts/ping-indexnow.mjs",
     "sync:all": "node scripts/sync-github.mjs && node scripts/check-pricing-drift.mjs && node scripts/generate-ai-verdicts.mjs && node scripts/validate-data.mjs"
   },
   "dependencies": {

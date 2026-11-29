@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { DATA_UPDATED_AT } from '../lib/data';
+---
+
+<BaseLayout
+  title="About SaaSBurn — Independent Automation Cost Benchmarks"
+  description="Why we built SaaSBurn to track real workflow automation and AI agent pricing across Zapier, Make, n8n, Activepieces, Latenode, and open-source stacks."
+>
+  <article class="max-w-3xl space-y-6">
+    <header>
+      <h1 class="text-3xl font-bold tracking-tight text-ink">
+        About {SITE.name}
+      </h1>
+      <p class="mt-3 text-base leading-relaxed text-ink-muted">
+        {SITE.name} is an independent SaaS pricing benchmark and calculation engine focused on workflow automation, API integration platforms, and AI agent builders.
+      </p>
+    </header>
+
+    <section class="space-y-3 text-sm leading-relaxed text-ink-muted">
+      <h2 class="text-lg font-semibold text-ink">Why we built a unit-based cost ledger</h2>
+      <p>
+        Most software review sites repeat the entry price printed on a vendor's homepage—comparing a $19 starter tier on one platform against a $9 or $22 starter tier on another. In production automation, starter headlines rarely predict your real invoice because every platform meters a different unit of work.
+      </p>
+      <p>
+        A single 10-step workflow running 5,000 times per month consumes 45,000 action tasks on Zapier, 50,000 module credits on Make, 5,000 full workflow executions on n8n Cloud, roughly 11,000 CPU seconds on Latenode, or a flat $6–$12/month Docker VPS when self-hosted. {SITE.name} converts identical workload inputs into each vendor's actual metering unit so engineering, operations, and finance teams can audit real monthly costs before migrating.
+      </p>
+    </section>
+
+    <section class="space-y-3 text-sm leading-relaxed text-ink-muted">
+      <h2 class="text-lg font-semibold text-ink">How our data stays current</h2>
+      <p>
+        Pricing models, free-tier allowances, and open-source releases move quickly. Our public repository runs an automated weekly verification pipeline that syncs GitHub repository metrics and latest release tags, hashes official vendor pricing pages to flag tier or quota changes, and validates every structured data file against strict schemas before deployment. Last verified update: <time datetime={DATA_UPDATED_AT} class="font-mono text-ink">{DATA_UPDATED_AT}</time>.
+      </p>
+    </section>
+
+    <section class="space-y-3 text-sm leading-relaxed text-ink-muted">
+      <h2 class="text-lg font-semibold text-ink">Editorial independence & reader support</h2>
+      <p>
+        {SITE.disclosureFull}
+      </p>
+      <p>
+        Notice a pricing tier update, overage rule change, or new open-source workflow platform we should model? Reach our team anytime via our <a href="/contact" class="font-medium text-accent hover:underline">contact page</a> or inspect our <a href="/methodology" class="font-medium text-accent hover:underline">calculation methodology</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

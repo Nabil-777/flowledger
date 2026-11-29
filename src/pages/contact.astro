@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout
+  title="Contact SaaSBurn — Submit Pricing Updates & Corrections"
+  description="Report vendor pricing changes, request new workflow or AI agent platforms in the calculator, or reach the SaaSBurn editorial team."
+>
+  <article class="max-w-3xl space-y-6">
+    <header>
+      <h1 class="text-3xl font-bold tracking-tight text-ink">
+        Contact {SITE.name}
+      </h1>
+      <p class="mt-3 text-base leading-relaxed text-ink-muted">
+        Spotted a vendor tier change, billing edge case, or new workflow / AI agent platform we should add to the ledger? Send us the details and we will verify and update the model.
+      </p>
+    </header>
+
+    <section class="grid gap-5 sm:grid-cols-2">
+      <div class="rounded-lg border border-line bg-surface p-5">
+        <h2 class="text-base font-semibold text-ink">Pricing corrections & platform requests</h2>
+        <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+          Include the platform name, a link to the official public pricing or changelog page, and the exact metering rule (tasks, credits, executions, or compute time).
+        </p>
+        <p class="mt-4 font-mono text-sm font-medium text-accent">
+          <a href={`mailto:${SITE.email}?subject=Pricing%20Update%20for%20SaaSBurn`} class="hover:underline">
+            {SITE.email}
+          </a>
+        </p>
+      </div>
+
+      <div class="rounded-lg border border-line bg-surface p-5">
+        <h2 class="text-base font-semibold text-ink">Open data & GitHub issues</h2>
+        <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+          Developers and operations engineers can also inspect our calculation formulas and open-source sync scripts or open an issue directly on GitHub.
+        </p>
+        <p class="mt-4 text-sm font-medium text-accent">
+          <a
+            href="https://github.com/Nabil-777/flowledger/issues"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:underline"
+          >
+            Open an issue on GitHub
+          </a>
+        </p>
+      </div>
+    </section>
+
+    <section class="rounded-lg border border-line bg-slate-50 p-5 text-sm leading-relaxed text-ink-muted">
+      <h2 class="font-semibold text-ink">Partnerships & vendor inquiries</h2>
+      <p class="mt-1.5">
+        Vendors are welcome to submit factual corrections to tier allowances or open-source license details at any time. We do not sell paid ranking placements inside the interactive cost calculator; rows are strictly ordered by calculated monthly cost for the user's selected workload.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

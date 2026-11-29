@@ -57,4 +57,5 @@ jobs:
           else
             git commit -m "chore(data): automated weekly GitHub & pricing sync"
             git push
+            npm run sync:indexnow
           fi
