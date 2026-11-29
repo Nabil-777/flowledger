@@ -21,20 +21,27 @@ async function main() {
     return;
   }
 
-  const res = await fetch('https://api.indexnow.org/indexnow', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
-    body: JSON.stringify({
-      host: HOST,
-      key: KEY,
-      keyLocation: KEY_LOCATION,
-      urlList,
-    }),
-  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15_000);
+  try {
+    const res = await fetch('https://api.indexnow.org/indexnow', {
+      method: 'POST',
+      signal: controller.signal,
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify({
+        host: HOST,
+        key: KEY,
+        keyLocation: KEY_LOCATION,
+        urlList,
+      }),
+    });
 
-  console.log(
-    `[indexnow] Submitted ${urlList.length} URLs to api.indexnow.org -> HTTP ${res.status}`
-  );
+    console.log(
+      `[indexnow] Submitted ${urlList.length} URLs to api.indexnow.org -> HTTP ${res.status}`
+    );
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 main().catch((err) => {
