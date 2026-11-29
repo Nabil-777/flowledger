@@ -109,17 +109,17 @@
     },
     "lindy": {
       "url": "https://www.lindy.ai/pricing",
-      "hash": "2d84844bef03d62e",
-      "tokenCount": 53,
+      "hash": "46a347bc8330a578",
+      "tokenCount": 51,
       "sample": [
         "$50",
         "$ 0",
         "$50",
-        "$ 29.99 /mo",
-        "3,000 credits",
-        "3,000 credits",
-        "$29.99",
-        "4,000 credits"
+        "$ 49.99 /mo",
+        "5,000 credits",
+        "5,000 credits",
+        "$49.99",
+        "6,000 credits"
       ],
       "jsRendered": false,
       "checkedAt": "2026-11-29"

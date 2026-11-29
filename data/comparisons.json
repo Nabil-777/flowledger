@@ -292,6 +292,66 @@
       "migrationNote": "Switching from n8n to Activepieces means moving from full-workflow execution billing to credit-based metering, which can increase costs for long 15+ step workflows. Conversely, moving to n8n removes the permanent free cloud tier, leaving only a 14-day trial before paid tiers or self-hosting.",
       "updatedAt": "2026-11-29",
       "source": "ai-synthesized"
+    },
+    "zapier-vs-n8n-self-hosted": {
+      "slug": "zapier-vs-n8n-self-hosted",
+      "toolA": "zapier",
+      "toolB": "n8n-self-hosted",
+      "headline": "Zapier charges per-action task volume while n8n Self-Hosted offers unlimited executions for a flat VPS fee.",
+      "summary": "Zapier bills dynamically per successful action step with proprietary cloud SaaS convenience, while n8n Self-Hosted requires you to manage your own VPS infrastructure under the Sustainable Use License for unlimited executions. Zapier scales costs rapidly on complex multi-step workflows, whereas n8n provides massive cost savings at high volume at the expense of infrastructure maintenance.",
+      "chooseAWhen": [
+        "You need access to the unmatched 7,000+ native app directory with minimal setup friction.",
+        "Your workflows require mature built-in tools like Zapier tables, interfaces, and enterprise compliance.",
+        "You want a fully managed SaaS platform without maintaining Docker servers or handling manual updates."
+      ],
+      "chooseBWhen": [
+        "You run high-volume or multi-step workflows where Zapier's per-task pricing becomes prohibitively expensive.",
+        "You require full data ownership, local internal database connections, and custom npm package installations.",
+        "You have the technical capacity to manage VPS infrastructure, SSL, webhooks, backups, and uptime monitoring."
+      ],
+      "migrationNote": "Switching to n8n removes execution caps and cuts high-volume costs by 90%+, but you must budget 1-2 hours for Docker setup and ongoing maintenance, and comply with the Sustainable Use License restriction against reselling white-label SaaS.",
+      "updatedAt": "2026-11-29",
+      "source": "ai-synthesized"
+    },
+    "n8n-self-hosted-vs-activepieces": {
+      "slug": "n8n-self-hosted-vs-activepieces",
+      "toolA": "n8n-self-hosted",
+      "toolB": "activepieces",
+      "headline": "n8n offers unlimited volume via VPS infrastructure, while Activepieces provides a permissive MIT license with credit-based pricing.",
+      "summary": "n8n Self-Hosted charges strictly for VPS infrastructure with zero execution limits under a Sustainable Use License, making it ideal for high-volume workloads. Activepieces uses a credit-based cloud billing model or free MIT self-hosting, appealing to teams seeking a true open-source license and simpler builder interface.",
+      "chooseAWhen": [
+        "You require unlimited workflow executions without artificial execution caps",
+        "You want the lowest total cost of ownership at high volume via VPS hosting",
+        "You need to install custom npm packages and connect directly to internal databases"
+      ],
+      "chooseBWhen": [
+        "You need a true MIT license that allows commercial embedding and unrestricted self-hosting",
+        "You prefer a clean, Zapier-like linear builder interface for non-engineers",
+        "You utilize built-in MCP server exposure and a TypeScript custom piece SDK"
+      ],
+      "migrationNote": "Switching from n8n VPS infrastructure to Activepieces means transitioning from unmetered server capacity to credit-based billing on cloud or managing Docker deployments under the MIT license.",
+      "updatedAt": "2026-11-29",
+      "source": "ai-synthesized"
+    },
+    "zapier-vs-pabbly-connect": {
+      "slug": "zapier-vs-pabbly-connect",
+      "toolA": "zapier",
+      "toolB": "pabbly-connect",
+      "headline": "Zapier offers an unmatched 7,000+ app catalog for scale, while Pabbly Connect provides dramatically lower-cost tiers.",
+      "summary": "Both tools bill by tasks, but Zapier counts every action step after the trigger while Pabbly Connect offers free internal steps like filters and formatters alongside significantly lower monthly pricing. Zapier's extensive ecosystem commands a high price premium, whereas Pabbly Connect targets cost-sensitive automation workloads.",
+      "chooseAWhen": [
+        "You require integrations from Zapier's catalog of 7,000+ native apps",
+        "You need mature enterprise compliance, tables, interfaces, and reliability",
+        "You run simpler workflows where per-task scaling costs are acceptable"
+      ],
+      "chooseBWhen": [
+        "You need significantly higher task volume on a budget, such as 12,000 tasks starting around $16/month",
+        "Your workflows rely heavily on internal steps like filters, routers, and formatters that consume zero tasks in Pabbly",
+        "You require unlimited team members and workflows on paid plans"
+      ],
+      "migrationNote": "Beware of task consumption differences when switching: Pabbly Connect does not count filters, routers, and formatters as tasks, whereas multi-step Zapier workflows running high volumes can quickly push you into expensive billing brackets.",
+      "updatedAt": "2026-11-29",
+      "source": "ai-synthesized"
     }
   }
 }

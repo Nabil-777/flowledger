@@ -2,6 +2,16 @@
   "updatedAt": "2026-11-29",
   "updates": [
     {
+      "id": "drift-lindy-2026-11-29-46a347",
+      "date": "2026-11-29",
+      "toolSlug": "lindy",
+      "toolName": "Lindy",
+      "type": "pricing-watch",
+      "title": "Pricing page change detected on Lindy",
+      "summary": "Automated pricing monitor spotted updated price/quota tokens on Lindy's official pricing page. Manual tier audit queued.",
+      "url": "https://www.lindy.ai/pricing"
+    },
+    {
       "id": "gh-windmill-labs-windmill-v1.889.1",
       "date": "2026-11-28",
       "toolSlug": "windmill",
