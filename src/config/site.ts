@@ -1,5 +1,5 @@
 /**
- * Central site configuration for SaaSBurn (https://saasburn.com).
+ * Central site configuration for SaaSBurn (https://www.saasburn.com).
  * Swap analytics tokens, alert form endpoint, and affiliate URLs here as accounts get approved.
  */
 export const SITE = {
@@ -7,7 +7,7 @@ export const SITE = {
   tagline: 'Workflow & AI SaaS pricing intelligence',
   description:
     'Stop overpaying for automation. Compare real monthly bills across Zapier, Make, n8n, Activepieces, Latenode, Gumloop, Pipedream, Lindy, Dify, and Windmill using exact billing unit math.',
-  url: 'https://saasburn.com',
+  url: 'https://www.saasburn.com',
   email: 'hello@saasburn.com',
   twitterHandle: '@saasburn',
   ogImage: '/og-card.png',
@@ -27,11 +27,14 @@ export const SITE = {
     note: 'One-click Docker template for n8n, Activepieces, and Dify.',
   },
   /**
-   * Free privacy-friendly analytics.
-   * - Cloudflare Web Analytics: paste your token from dash.cloudflare.com -> Web Analytics
-   * - Plausible: set "saasburn.com" if using Plausible
+   * Analytics & Search Console verification:
+   * - Vercel Web Analytics + Speed Insights are active automatically once enabled in Vercel Dashboard.
+   * - googleAnalyticsId: optional GA4 Measurement ID (e.g. "G-XXXXXXXXXX") to track free affiliate_click events.
+   * - googleSiteVerification: optional HTML meta verification token for Google Search Console.
    */
   analytics: {
+    googleAnalyticsId: '',
+    googleSiteVerification: '',
     cloudflareBeaconToken: '',
     plausibleDomain: '',
   },
@@ -64,11 +67,15 @@ export function trackOutboundClick(toolSlug: string, placement: string): void {
   const w = window as unknown as {
     plausible?: (event: string, opts: { props: Record<string, string> }) => void;
     gtag?: (cmd: string, event: string, params: Record<string, string>) => void;
+    va?: (cmd: string, data: { name: string; data?: Record<string, string> }) => void;
   };
-  if (typeof w.plausible === 'function') {
-    w.plausible('Outbound Click', { props: { tool: toolSlug, placement } });
+  if (typeof w.va === 'function') {
+    w.va('event', { name: 'affiliate_click', data: { tool: toolSlug, placement } });
   }
   if (typeof w.gtag === 'function') {
     w.gtag('event', 'affiliate_click', { tool_slug: toolSlug, placement });
+  }
+  if (typeof w.plausible === 'function') {
+    w.plausible('Outbound Click', { props: { tool: toolSlug, placement } });
   }
 }

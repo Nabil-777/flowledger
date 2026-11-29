@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: process.env.SITE_URL || 'https://saasburn.com',
+  site: process.env.SITE_URL || 'https://www.saasburn.com',
   output: 'static',
   integrations: [
     react(),

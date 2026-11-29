@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import Analytics from '@vercel/analytics/astro';
+import SpeedInsights from '@vercel/speed-insights/astro';
 import { SITE } from '../config/site';
 import { DATA_UPDATED_AT } from '../lib/data';
 
@@ -54,6 +56,37 @@ const navLinks = [
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
+
+    {SITE.analytics.googleSiteVerification && (
+      <meta
+        name="google-site-verification"
+        content={SITE.analytics.googleSiteVerification}
+      />
+    )}
+
+    {SITE.analytics.googleAnalyticsId && (
+      <>
+        <script
+          async
+          src={`https://www.googletagmanager.com/gtag/js?id=${SITE.analytics.googleAnalyticsId}`}
+        />
+        <script
+          is:inline
+          define:vars={{ gaId: SITE.analytics.googleAnalyticsId }}
+        >
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            window.dataLayer.push(arguments);
+          }
+          window.gtag = gtag;
+          gtag('js', new Date());
+          gtag('config', gaId);
+        </script>
+      </>
+    )}
+
+    <Analytics />
+    <SpeedInsights />
 
     {SITE.analytics.plausibleDomain && (
       <script
