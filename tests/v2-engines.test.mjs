@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { calculateLlmCost } from '../src/lib/llm-engine.ts';
+import { calculateToolCost, SELF_HOST_OPS_MONTHLY_USD } from '../src/lib/pricing-engine.ts';
 import {
   buildExecutiveReportText,
   calculateAllMigrationRois,
@@ -114,4 +115,35 @@ test('calculateAllMigrationRois ranks targets descending by Year-1 net savings',
   for (let i = 1; i < ranked.length; i++) {
     assert.ok(ranked[i].yearOneNetSavings <= ranked[i - 1].yearOneNetSavings);
   }
+});
+
+test('Self-hosted ops TCO toggle adds maintenance overhead strictly to self-hosted VPS platforms', () => {
+  const n8nSelf = toolBySlug.get('n8n-self-hosted');
+  const make = toolBySlug.get('make');
+  const vpsOnly = calculateToolCost(n8nSelf, {
+    runsPerMonth: 8000,
+    stepsPerWorkflow: 6,
+    hasAiSteps: false,
+    billingCycle: 'annual',
+    includeSelfHostOps: false,
+  });
+  const withOps = calculateToolCost(n8nSelf, {
+    runsPerMonth: 8000,
+    stepsPerWorkflow: 6,
+    hasAiSteps: false,
+    billingCycle: 'annual',
+    includeSelfHostOps: true,
+  });
+  const makeWithOpsFlag = calculateToolCost(make, {
+    runsPerMonth: 8000,
+    stepsPerWorkflow: 6,
+    hasAiSteps: false,
+    billingCycle: 'annual',
+    includeSelfHostOps: true,
+  });
+
+  assert.equal(withOps.selfHostOpsCost, SELF_HOST_OPS_MONTHLY_USD);
+  assert.equal(withOps.monthlyCost, vpsOnly.monthlyCost + SELF_HOST_OPS_MONTHLY_USD);
+  assert.equal(makeWithOpsFlag.selfHostOpsCost, 0);
+  assert.ok(makeWithOpsFlag.monthlyCost < withOps.monthlyCost, 'Managed Make should beat self-hosted TCO at agency scale');
 });

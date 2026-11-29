@@ -5,14 +5,17 @@ import {
   ChevronUp,
   Cpu,
   ExternalLink,
+  Info,
   Link2,
   Server,
   Sparkles,
+  Wrench,
 } from 'lucide-react';
 import type { Tool } from '../lib/schema';
 import {
   calculateToolCost,
   formatMoney,
+  SELF_HOST_OPS_MONTHLY_USD,
   WORKLOAD_PRESETS,
   type CostEstimate,
   type WorkloadInput,
@@ -80,6 +83,8 @@ export default function PricingCalculator({
   const [hasAiSteps, setHasAiSteps] = useState<boolean>(defaultPreset.hasAiSteps);
   const [billingCycle, setBillingCycle] = useState<'annual' | 'monthly'>('annual');
   const [openSourceOnly, setOpenSourceOnly] = useState<boolean>(false);
+  const [includeSelfHostOps, setIncludeSelfHostOps] = useState<boolean>(false);
+  const [showAssumptions, setShowAssumptions] = useState<boolean>(false);
 
   // LLM API Token Cost Controls (active when hasAiSteps is ON)
   const [llmModelId, setLlmModelId] = useState<string>('claude-sonnet');
@@ -118,6 +123,7 @@ export default function PricingCalculator({
     const aiParam = params.get('ai');
     const cycleParam = params.get('cycle');
     const ossParam = params.get('oss');
+    const opsParam = params.get('ops');
     const modelParam = params.get('model');
     const callsParam = Number(params.get('calls'));
     const ctxParam = params.get('ctx');
@@ -145,6 +151,10 @@ export default function PricingCalculator({
     }
     if (!isDuelMode && (ossParam === '1' || ossParam === 'true')) {
       setOpenSourceOnly(true);
+      customized = true;
+    }
+    if (opsParam === '1' || opsParam === 'true') {
+      setIncludeSelfHostOps(true);
       customized = true;
     }
     if (modelParam && LLM_MODELS.some((m) => m.id === modelParam)) {
@@ -181,6 +191,7 @@ export default function PricingCalculator({
     }
     if (billingCycle === 'monthly') params.set('cycle', 'monthly');
     if (!isDuelMode && openSourceOnly) params.set('oss', '1');
+    if (includeSelfHostOps) params.set('ops', '1');
     return params;
   };
 
@@ -195,6 +206,7 @@ export default function PricingCalculator({
     hasAiSteps,
     billingCycle,
     openSourceOnly,
+    includeSelfHostOps,
     llmModelId,
     aiCallsPerRun,
     tokenProfileId,
@@ -223,8 +235,9 @@ export default function PricingCalculator({
       stepsPerWorkflow,
       hasAiSteps,
       billingCycle,
+      includeSelfHostOps,
     }),
-    [runsPerMonth, stepsPerWorkflow, hasAiSteps, billingCycle]
+    [runsPerMonth, stepsPerWorkflow, hasAiSteps, billingCycle, includeSelfHostOps]
   );
 
   const llmEstimate = useMemo(() => {
@@ -450,7 +463,7 @@ export default function PricingCalculator({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-1">
               <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-ink">
                 <input
                   type="checkbox"
@@ -463,6 +476,23 @@ export default function PricingCalculator({
                 />
                 <Sparkles className="h-3.5 w-3.5 text-accent" />
                 Add LLM API token cost
+              </label>
+
+              <label
+                className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-ink"
+                title={`Adds ~$${SELF_HOST_OPS_MONTHLY_USD}/mo (~2 hrs @ $60/hr) for Docker updates, SSL, backups & uptime monitoring`}
+              >
+                <input
+                  type="checkbox"
+                  checked={includeSelfHostOps}
+                  onChange={(e) => {
+                    hasUserInteracted.current = true;
+                    setIncludeSelfHostOps(e.target.checked);
+                  }}
+                  className="h-4 w-4 rounded border-slate-300 accent-blue-600"
+                />
+                <Wrench className="h-3.5 w-3.5 text-blue-600" />
+                Include self-hosted ops (+${SELF_HOST_OPS_MONTHLY_USD}/mo)
               </label>
 
               {!isDuelMode && (
@@ -633,16 +663,24 @@ export default function PricingCalculator({
                   </strong>
                 </span>
               )}
-              {hasAiSteps && (
+              {(hasAiSteps || includeSelfHostOps) && (
                 <span className="inline-flex items-center gap-3 text-[11px]">
                   <span className="inline-flex items-center gap-1">
                     <span className="inline-block h-2.5 w-2.5 rounded-xs bg-slate-700" />
                     Platform
                   </span>
-                  <span className="inline-flex items-center gap-1">
-                    <span className="inline-block h-2.5 w-2.5 rounded-xs bg-amber-600" />
-                    LLM API
-                  </span>
+                  {includeSelfHostOps && (
+                    <span className="inline-flex items-center gap-1">
+                      <span className="inline-block h-2.5 w-2.5 rounded-xs bg-blue-600" />
+                      DevOps ops
+                    </span>
+                  )}
+                  {hasAiSteps && (
+                    <span className="inline-flex items-center gap-1">
+                      <span className="inline-block h-2.5 w-2.5 rounded-xs bg-amber-600" />
+                      LLM API
+                    </span>
+                  )}
                 </span>
               )}
             </div>
@@ -692,16 +730,31 @@ export default function PricingCalculator({
             isLlmBundled,
           } = row;
 
+          const purePlatformCost = round2(estimate.monthlyCost - estimate.selfHostOpsCost);
           const platformWidthPct =
-            estimate.monthlyCost === 0
-              ? llmMonthlyCost > 0
+            purePlatformCost === 0
+              ? llmMonthlyCost > 0 || estimate.selfHostOpsCost > 0
                 ? 0
                 : 3
-              : Math.max(2, Math.min(100, (estimate.monthlyCost / maxCost) * 100));
+              : Math.max(2, Math.min(100, (purePlatformCost / maxCost) * 100));
+
+          const opsWidthPct =
+            estimate.selfHostOpsCost > 0
+              ? Math.max(
+                  2,
+                  Math.min(100 - platformWidthPct, (estimate.selfHostOpsCost / maxCost) * 100)
+                )
+              : 0;
 
           const llmWidthPct =
             llmMonthlyCost > 0
-              ? Math.max(2, Math.min(100 - platformWidthPct, (llmMonthlyCost / maxCost) * 100))
+              ? Math.max(
+                  2,
+                  Math.min(
+                    100 - platformWidthPct - opsWidthPct,
+                    (llmMonthlyCost / maxCost) * 100
+                  )
+                )
               : 0;
 
           const savingsVsZapier =
@@ -749,6 +802,14 @@ export default function PricingCalculator({
                         Self-hostable
                       </span>
                     )}
+                    {estimate.isRuntimeEstimate && (
+                      <span
+                        className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[11px] text-amber-800"
+                        title="Estimated from typical lightweight webhook duration; AI or headless browser scraping can cost 3x–10x more."
+                      >
+                        Est. runtime
+                      </span>
+                    )}
                   </div>
                   <div className="mt-0.5 text-xs text-ink-muted">
                     {estimate.tierName} ({tool.billing.unitLabel.toLowerCase()})
@@ -770,6 +831,13 @@ export default function PricingCalculator({
                         style={{ width: `${platformWidthPct}%` }}
                       />
                     )}
+                    {opsWidthPct > 0 && (
+                      <div
+                        className="h-full bg-blue-600 transition-all duration-200"
+                        style={{ width: `${opsWidthPct}%` }}
+                        title={`Self-hosted DevOps maintenance (~2 hr/mo): ${formatMoney(estimate.selfHostOpsCost)}/mo`}
+                      />
+                    )}
                     {llmWidthPct > 0 && (
                       <div
                         className="h-full bg-amber-600 transition-all duration-200"
@@ -783,12 +851,16 @@ export default function PricingCalculator({
                       <span className="font-mono tabular-nums">
                         {isLlmBundled
                           ? 'LLM bundled in credits'
-                          : `Tool ${formatMoney(estimate.monthlyCost)} + LLM ${formatMoney(llmMonthlyCost)}`}
+                          : estimate.selfHostOpsCost > 0
+                            ? `VPS ${formatMoney(purePlatformCost)} + Ops ${formatMoney(estimate.selfHostOpsCost)} + LLM ${formatMoney(llmMonthlyCost)}`
+                            : `Tool ${formatMoney(estimate.monthlyCost)} + LLM ${formatMoney(llmMonthlyCost)}`}
                       </span>
                     ) : (
                       <span className="font-mono tabular-nums">
                         {estimate.isSelfHostedInfraOnly
-                          ? `${estimate.billableUnits.toLocaleString()} runs (flat VPS)`
+                          ? estimate.selfHostOpsCost > 0
+                            ? `VPS ${formatMoney(purePlatformCost)} + Ops ${formatMoney(estimate.selfHostOpsCost)}`
+                            : 'VPS only (excl. DevOps ops)'
                           : `${estimate.billableUnits.toLocaleString()} ${estimate.unitLabel.toLowerCase()}`}
                       </span>
                     )}
@@ -937,19 +1009,48 @@ export default function PricingCalculator({
         })}
       </div>
 
-      {/* Footer note inside calculator */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-slate-50/50 px-4 py-3 text-xs text-ink-muted sm:px-6">
-        <span>
-          {hasAiSteps
-            ? 'Combined mode adds direct OpenAI / Anthropic / Gemini / DeepSeek API token bills to BYOK platforms.'
-            : 'Toggle "Add LLM API token cost" above to combine OpenAI, Claude, or Gemini token bills with platform fees.'}
-        </span>
-        <a
-          href="/roi-calculator"
-          className="font-medium text-accent hover:underline"
-        >
-          Build a CFO Migration ROI Brief
-        </a>
+      {/* Footer note & transparent calculation assumptions inside calculator */}
+      <div className="border-t border-line bg-slate-50/50 px-4 py-3 text-xs text-ink-muted sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setShowAssumptions((prev) => !prev)}
+            aria-expanded={showAssumptions}
+            className="inline-flex items-center gap-1.5 font-medium text-ink hover:text-accent"
+          >
+            <Info className="h-3.5 w-3.5 text-accent" />
+            <span>Calculation assumptions & caveats</span>
+            {showAssumptions ? (
+              <ChevronUp className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5" />
+            )}
+          </button>
+
+          <a
+            href="/roi-calculator"
+            className="font-medium text-accent hover:underline"
+          >
+            Build a CFO Migration ROI Brief
+          </a>
+        </div>
+
+        {showAssumptions && (
+          <ul className="mt-3 grid gap-2 border-t border-line pt-3 text-xs leading-relaxed text-ink-muted md:grid-cols-2">
+            <li>
+              <strong className="font-medium text-ink">Self-hosted TCO:</strong> Base VPS rows ($6–$28/mo) exclude setup, Docker upgrades, SSL, backups, and uptime monitoring. Enable <em>Include self-hosted ops</em> above to factor ~2 hrs/mo ($120/mo).
+            </li>
+            <li>
+              <strong className="font-medium text-ink">CPU-second variance (Latenode):</strong> Assumes lightweight ~2.5s–3.5s webhook/API runs (Free caps at 5 flows &amp; 1 worker). Headless browser scraping or slow AI waits can multiply runtime cost 3x–10x.
+            </li>
+            <li>
+              <strong className="font-medium text-ink">Webhooks vs polling:</strong> Calculations assume instant webhook triggers. Frequent 1-minute polling triggers burn extra Make credits even when no records change.
+            </li>
+            <li>
+              <strong className="font-medium text-ink">Verify final quotes:</strong> SaaS tiers and overage policies shift often. Always confirm current pricing on the vendor's official pricing page before migrating.
+            </li>
+          </ul>
+        )}
       </div>
     </section>
   );

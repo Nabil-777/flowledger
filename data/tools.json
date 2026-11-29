@@ -497,24 +497,26 @@
       "billing": {
         "model": "per_cpu_second",
         "unitLabel": "CPU Seconds",
-        "unitExplanation": "No base subscription fee on Pay-As-You-Go: you get 10,000 free CPU seconds monthly, then pay ~$0.00012 down to $0.00008 per CPU second of active runtime.",
+        "unitExplanation": "Free Forever includes 10,000 CPU seconds/mo (capped at 5 active workflows and 1 parallel worker). Pay-As-You-Go charges ~$0.00012 down to $0.00008/CPU sec—estimates assume lightweight API calls; AI waits or headless browser scraping burn CPU seconds 3x–10x faster.",
         "pricingVerifiedAt": "2026-11-29",
-        "aiMultiplier": 1.35,
-        "cpuBaseSeconds": 0.4,
-        "cpuSecondsPerStep": 0.18,
+        "aiMultiplier": 2.4,
+        "cpuBaseSeconds": 0.7,
+        "cpuSecondsPerStep": 0.45,
         "tiers": [
           {
             "name": "Free Forever",
             "includedUnits": 10000,
             "monthlyPrice": 0,
-            "annualPrice": 0
+            "annualPrice": 0,
+            "notes": "Capped at 5 active workflows, 1 parallel worker, and 3-day execution history"
           },
           {
             "name": "Pay-As-You-Go Standard",
             "includedUnits": 10000,
             "monthlyPrice": 0,
             "annualPrice": 0,
-            "overagePerUnit": 0.00012
+            "overagePerUnit": 0.00012,
+            "notes": "10k free CPU sec/mo included; heavy scraping or slow API waits can multiply actual runtime cost"
           },
           {
             "name": "Pay-As-You-Go Scale",

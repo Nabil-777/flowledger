@@ -5,12 +5,17 @@ export interface WorkloadInput {
   stepsPerWorkflow: number;
   hasAiSteps: boolean;
   billingCycle: 'annual' | 'monthly';
+  /** Optional: add realistic ~2 hrs/mo ($120/mo) DevOps maintenance overhead to self-hosted VPS tiers */
+  includeSelfHostOps?: boolean;
 }
+
+export const SELF_HOST_OPS_MONTHLY_USD = 120; // ~2 hrs/mo @ $60/hr for updates, SSL, backups & monitoring
 
 export interface CostEstimate {
   toolSlug: string;
   toolName: string;
   monthlyCost: number;
+  selfHostOpsCost: number;
   effectivePer1kRuns: number;
   billableUnits: number;
   unitLabel: string;
@@ -19,6 +24,7 @@ export interface CostEstimate {
   tierNote: string | null;
   isFreeTier: boolean;
   isSelfHostedInfraOnly: boolean;
+  isRuntimeEstimate: boolean;
   hasOverage: boolean;
   overageCost: number;
 }
@@ -208,7 +214,10 @@ export function calculateToolCost(tool: Tool, input: WorkloadInput): CostEstimat
     }
   }
 
-  const monthlyCost = roundCurrency(bestChoice.cost);
+  const isSelfHostedInfraOnly = billing.model === 'self_hosted_vps';
+  const selfHostOpsCost =
+    isSelfHostedInfraOnly && input.includeSelfHostOps ? SELF_HOST_OPS_MONTHLY_USD : 0;
+  const monthlyCost = roundCurrency(bestChoice.cost + selfHostOpsCost);
   const overageCost = roundCurrency(bestChoice.overageCost);
   const effectivePer1kRuns = roundCurrency((monthlyCost / runs) * 1000);
 
@@ -220,20 +229,27 @@ export function calculateToolCost(tool: Tool, input: WorkloadInput): CostEstimat
     bestChoice.tier.monthlyPrice > 0
   ) {
     tierNote = 'Multi-step workflows (>2 steps) require Professional plan on Zapier.';
+  } else if (isSelfHostedInfraOnly && selfHostOpsCost > 0) {
+    tierNote = `Includes ~$${SELF_HOST_OPS_MONTHLY_USD}/mo (~2 hrs @ $60/hr) for Docker upgrades, SSL, backups, and uptime monitoring.`;
   }
 
   return {
     toolSlug: tool.slug,
     toolName: tool.name,
     monthlyCost,
+    selfHostOpsCost,
     effectivePer1kRuns,
     billableUnits,
     unitLabel: billing.unitLabel,
     tierName: bestChoice.tier.name,
-    formulaSummary,
+    formulaSummary:
+      selfHostOpsCost > 0
+        ? `${formulaSummary} + $${SELF_HOST_OPS_MONTHLY_USD}/mo ops maintenance`
+        : formulaSummary,
     tierNote,
     isFreeTier: monthlyCost === 0,
-    isSelfHostedInfraOnly: billing.model === 'self_hosted_vps',
+    isSelfHostedInfraOnly,
+    isRuntimeEstimate: billing.model === 'per_cpu_second',
     hasOverage: overageCost > 0,
     overageCost,
   };

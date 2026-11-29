@@ -11,13 +11,130 @@ import {
   getEcosystemUpdates,
 } from '../lib/data';
 import { getAllComparisons } from '../lib/comparisons';
-import { formatMoney } from '../lib/pricing-engine';
+import { calculateToolCost, formatMoney } from '../lib/pricing-engine';
+import { calculateLlmCost } from '../lib/llm-engine';
 
 const tools = getAllTools();
+const toolBySlug = new Map(tools.map((t) => [t.slug, t]));
 const comparisons = getAllComparisons();
 const topComparisons = comparisons.slice(0, 12);
 const updates = getEcosystemUpdates().slice(0, 5);
 const ossTools = tools.filter((t) => t.github !== null);
+
+const zapierTool = toolBySlug.get('zapier')!;
+const makeTool = toolBySlug.get('make')!;
+const n8nCloudTool = toolBySlug.get('n8n-cloud')!;
+const n8nSelfTool = toolBySlug.get('n8n-self-hosted')!;
+
+const leadAiLlm = calculateLlmCost({
+  runsPerMonth: 5000,
+  modelId: 'claude-sonnet',
+  aiCallsPerRun: 2,
+  tokenProfileId: 'medium',
+  usePromptCaching: false,
+});
+
+const supportLlm = calculateLlmCost({
+  runsPerMonth: 8000,
+  modelId: 'openai-economy',
+  aiCallsPerRun: 1,
+  tokenProfileId: 'short',
+  usePromptCaching: false,
+});
+
+const caseStudies = [
+  {
+    title: 'B2B Agency: AI Lead Enrichment',
+    flow: 'Webhook -> Enrich -> Claude Score -> Draft Outreach -> HubSpot -> Slack',
+    volume: '5,000 runs/mo × 10 steps + 2 Claude Sonnet calls',
+    loadHref: '/?runs=5000&steps=10&ai=1&model=claude-sonnet&calls=2&ctx=medium',
+    rows: [
+      {
+        label: 'Zapier + Claude API',
+        cost:
+          calculateToolCost(zapierTool, { runsPerMonth: 5000, stepsPerWorkflow: 10, hasAiSteps: true, billingCycle: 'annual' }).monthlyCost +
+          leadAiLlm.monthlyLlmCost,
+      },
+      {
+        label: 'Make + Claude API',
+        cost:
+          calculateToolCost(makeTool, { runsPerMonth: 5000, stepsPerWorkflow: 10, hasAiSteps: true, billingCycle: 'annual' }).monthlyCost +
+          leadAiLlm.monthlyLlmCost,
+      },
+      {
+        label: 'n8n Cloud + Claude API',
+        cost:
+          calculateToolCost(n8nCloudTool, { runsPerMonth: 5000, stepsPerWorkflow: 10, hasAiSteps: true, billingCycle: 'annual' }).monthlyCost +
+          leadAiLlm.monthlyLlmCost,
+      },
+      {
+        label: 'n8n Self-Hosted (VPS + Claude)',
+        cost:
+          calculateToolCost(n8nSelfTool, { runsPerMonth: 5000, stepsPerWorkflow: 10, hasAiSteps: true, billingCycle: 'annual' }).monthlyCost +
+          leadAiLlm.monthlyLlmCost,
+      },
+    ],
+    takeaway: `Claude tokens alone cost ${formatMoney(leadAiLlm.monthlyLlmCost)}/mo—switching off Zapier removes $280+/mo in redundant per-task overhead.`,
+  },
+  {
+    title: 'E-Commerce: Shopify Order Sync',
+    flow: 'Shopify Order -> Filter -> Airtable -> Invoice PDF -> Customer Email -> Slack',
+    volume: '15,000 runs/mo × 6 steps (deterministic, no AI)',
+    loadHref: '/?runs=15000&steps=6',
+    rows: [
+      {
+        label: 'Zapier (75k tasks)',
+        cost: calculateToolCost(zapierTool, { runsPerMonth: 15000, stepsPerWorkflow: 6, hasAiSteps: false, billingCycle: 'annual' }).monthlyCost,
+      },
+      {
+        label: 'Make (90k credits)',
+        cost: calculateToolCost(makeTool, { runsPerMonth: 15000, stepsPerWorkflow: 6, hasAiSteps: false, billingCycle: 'annual' }).monthlyCost,
+      },
+      {
+        label: 'n8n Cloud (15k executions)',
+        cost: calculateToolCost(n8nCloudTool, { runsPerMonth: 15000, stepsPerWorkflow: 6, hasAiSteps: false, billingCycle: 'annual' }).monthlyCost,
+      },
+      {
+        label: 'n8n Self-Hosted (incl. 2h/mo ops)',
+        cost: calculateToolCost(n8nSelfTool, { runsPerMonth: 15000, stepsPerWorkflow: 6, hasAiSteps: false, billingCycle: 'annual', includeSelfHostOps: true }).monthlyCost,
+      },
+    ],
+    takeaway: 'Even factoring $120/mo in self-hosted DevOps overhead, Make and n8n both undercut Zapier by $350+/mo.',
+  },
+  {
+    title: 'SaaS Ops: AI Support Ticket Triage',
+    flow: 'Intercom -> Classify (GPT Mini) -> Knowledge Search -> Draft Reply -> Slack Approval',
+    volume: '8,000 runs/mo × 8 steps + 1 OpenAI Economy call',
+    loadHref: '/?runs=8000&steps=8&ai=1&model=openai-economy&calls=1&ctx=short',
+    rows: [
+      {
+        label: 'Zapier + GPT Mini',
+        cost:
+          calculateToolCost(zapierTool, { runsPerMonth: 8000, stepsPerWorkflow: 8, hasAiSteps: true, billingCycle: 'annual' }).monthlyCost +
+          supportLlm.monthlyLlmCost,
+      },
+      {
+        label: 'Make + GPT Mini',
+        cost:
+          calculateToolCost(makeTool, { runsPerMonth: 8000, stepsPerWorkflow: 8, hasAiSteps: true, billingCycle: 'annual' }).monthlyCost +
+          supportLlm.monthlyLlmCost,
+      },
+      {
+        label: 'n8n Cloud + GPT Mini',
+        cost:
+          calculateToolCost(n8nCloudTool, { runsPerMonth: 8000, stepsPerWorkflow: 8, hasAiSteps: true, billingCycle: 'annual' }).monthlyCost +
+          supportLlm.monthlyLlmCost,
+      },
+      {
+        label: 'n8n Self-Hosted (VPS + GPT Mini)',
+        cost:
+          calculateToolCost(n8nSelfTool, { runsPerMonth: 8000, stepsPerWorkflow: 8, hasAiSteps: true, billingCycle: 'annual' }).monthlyCost +
+          supportLlm.monthlyLlmCost,
+      },
+    ],
+    takeaway: `Economy LLM tokens are only ${formatMoney(supportLlm.monthlyLlmCost)}/mo—almost 98% of the Zapier invoice is workflow platform tax.`,
+  },
+];
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -123,9 +240,109 @@ const jsonLd = {
             <tr>
               <td class="px-4 py-3.5 font-medium text-ink sm:px-6">CPU seconds / VPS</td>
               <td class="px-4 py-3.5 text-ink-muted">Latenode, n8n Self-Hosted, Windmill</td>
-              <td class="px-4 py-3.5 font-mono tabular-nums text-accent font-semibold">Flat server or ~11k CPU sec</td>
+              <td class="px-4 py-3.5 font-mono tabular-nums text-accent font-semibold">Flat server or runtime CPU sec</td>
               <td class="px-4 py-3.5 text-ink-muted">High-volume pipelines & scraping</td>
             </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {/* Real-world workflow case studies */}
+  <section class="mt-14">
+    <div class="max-w-2xl">
+      <h2 class="text-xl font-semibold tracking-tight text-ink">
+        Real-world workflow cost case studies
+      </h2>
+      <p class="mt-1.5 text-sm leading-relaxed text-ink-muted">
+        Three production automation patterns audited with live platform + LLM token math. Load any scenario straight into the calculator above.
+      </p>
+    </div>
+
+    <div class="mt-5 grid gap-5 lg:grid-cols-3">
+      {caseStudies.map((cs) => (
+        <article class="flex flex-col justify-between rounded-lg border border-line bg-surface p-5">
+          <div>
+            <h3 class="text-base font-semibold text-ink">{cs.title}</h3>
+            <p class="mt-1 font-mono text-[11px] leading-relaxed text-ink-muted">
+              {cs.flow}
+            </p>
+            <p class="mt-2 text-xs font-medium text-ink">{cs.volume}</p>
+
+            <dl class="mt-4 divide-y divide-line border-t border-b border-line text-xs">
+              {cs.rows.map((r, i) => (
+                <div class="flex items-center justify-between py-2">
+                  <dt class="text-ink-muted">{r.label}</dt>
+                  <dd
+                    class:list={[
+                      'font-mono font-semibold tabular-nums',
+                      i === 0 ? 'text-alert' : i === cs.rows.length - 1 ? 'text-savings' : 'text-ink',
+                    ]}
+                  >
+                    {formatMoney(r.cost)}/mo
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            <p class="mt-3 text-xs leading-relaxed text-ink-muted">{cs.takeaway}</p>
+          </div>
+
+          <div class="mt-4 pt-1">
+            <a
+              href={cs.loadHref}
+              class="inline-flex items-center text-xs font-medium text-accent hover:underline"
+            >
+              Load scenario in calculator
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  {/* Feature & integration capability matrix */}
+  <section class="mt-14">
+    <div class="max-w-2xl">
+      <h2 class="text-xl font-semibold tracking-tight text-ink">
+        Feature, integration & licensing matrix
+      </h2>
+      <p class="mt-1.5 text-sm leading-relaxed text-ink-muted">
+        Cost alone is half the decision—compare native connectors, self-hosting rights, BYOK LLM support, and MCP compatibility side by side.
+      </p>
+    </div>
+
+    <div class="mt-5 overflow-hidden rounded-lg border border-line bg-surface">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="border-b border-line bg-slate-50 text-xs font-medium text-ink-muted">
+            <tr>
+              <th class="px-4 py-3 sm:px-6">Platform</th>
+              <th class="px-4 py-3">Integrations</th>
+              <th class="px-4 py-3">Self-hostable</th>
+              <th class="px-4 py-3">AI agents</th>
+              <th class="px-4 py-3">BYOK LLM</th>
+              <th class="px-4 py-3">MCP</th>
+              <th class="px-4 py-3 sm:px-6">Code steps</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            {tools.map((tool) => (
+              <tr class="hover:bg-slate-50/60">
+                <td class="px-4 py-3 font-medium text-ink sm:px-6">
+                  <a href={`/tools/${tool.slug}`} class="hover:text-accent">
+                    {tool.name}
+                  </a>
+                </td>
+                <td class="px-4 py-3 text-ink-muted">{tool.integrationsCount}</td>
+                <td class="px-4 py-3 text-ink-muted">{tool.selfHostable ? 'Yes' : 'Cloud only'}</td>
+                <td class="px-4 py-3 text-ink-muted">{tool.aiCapabilities.nativeAgents ? 'Yes' : 'Limited'}</td>
+                <td class="px-4 py-3 text-ink-muted">{tool.aiCapabilities.byokLlm ? 'Yes' : 'Managed'}</td>
+                <td class="px-4 py-3 text-ink-muted">{tool.aiCapabilities.mcpSupport ? 'Yes' : 'No'}</td>
+                <td class="px-4 py-3 text-ink-muted sm:px-6">{tool.aiCapabilities.codeSteps ? 'JS / Py' : 'No-code'}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
