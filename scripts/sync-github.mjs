@@ -18,7 +18,7 @@ const today = new Date().toISOString().slice(0, 10);
 function buildHeaders() {
   const headers = {
     Accept: 'application/vnd.github+json',
-    'User-Agent': 'FlowLedger-Bot/1.0',
+    'User-Agent': 'SaaSBurn-Bot/1.0',
   };
   if (process.env.GITHUB_TOKEN) {
     headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;

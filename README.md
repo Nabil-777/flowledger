@@ -1,4 +1,4 @@
-# FlowLedger — Workflow Automation & AI Agent Pricing Ledger
+# SaaSBurn — Workflow Automation & AI Agent Pricing Ledger
 
 Programmatic SEO comparison engine + live interactive billing-unit calculator built with **Astro, React, and Tailwind CSS** on a **$0/month free-tier stack**.
 

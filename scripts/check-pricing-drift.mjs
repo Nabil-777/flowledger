@@ -54,7 +54,7 @@ async function main() {
       const res = await fetch(tool.pricingUrl, {
         signal: controller.signal,
         headers: {
-          'User-Agent': 'Mozilla/5.0 (compatible; FlowLedgerPricingBot/1.0)',
+          'User-Agent': 'Mozilla/5.0 (compatible; SaaSBurnPricingBot/1.0)',
           Accept: 'text/html,application/xhtml+xml',
         },
       });

@@ -1,4 +1,4 @@
-# FlowLedger Launch, Affiliate & Traffic Playbook
+# SaaSBurn Launch, Affiliate & Traffic Playbook
 
 Everything you need to go from local build to live US revenue on a **$10 domain + $0/month hosting stack**.
 
@@ -27,7 +27,7 @@ Everything you need to go from local build to live US revenue on a **$10 domain 
    - Create a free **Cloudflare Web Analytics** site and paste the token into `SITE.analytics.cloudflareBeaconToken` in `src/config/site.ts`.
    - Create a free **Buttondown** or **Formspree** endpoint and paste the URL into `SITE.alerts.formActionUrl` in `src/config/site.ts`.
 6. **Submit to Search Engines:**
-   - Verify your domain in **Google Search Console** & **Bing Webmaster Tools**, then submit `https://yourdomain.com/sitemap-index.xml`.
+   - Verify your domain in **Google Search Console** & **Bing Webmaster Tools**, then submit `https://saasburn.com/sitemap-index.xml`.
 
 ---
 
@@ -35,7 +35,7 @@ Everything you need to go from local build to live US revenue on a **$10 domain 
 
 Apply **only after** your custom domain is live and indexed/accessible. When networks ask *"How will you promote us?"*, paste a tailored version of:
 
-> *"I run FlowLedger (https://yourdomain.com), an independent workflow automation pricing calculator and programmatic comparison site for US founders, agencies, and technical ops teams. Visitors enter their monthly runs and step counts to compare exact costs across Zapier, Make, n8n, Activepieces, Latenode, and other platforms, then click through to start free trials on the most cost-effective platform for their workload."*
+> *"I run SaaSBurn (https://saasburn.com), an independent workflow automation pricing calculator and programmatic comparison site for US founders, agencies, and technical ops teams. Visitors enter their monthly runs and step counts to compare exact costs across Zapier, Make, n8n, Activepieces, Latenode, and other platforms, then click through to start free trials on the most cost-effective platform for their workload."*
 
 ### Priority Programs to Apply For
 
@@ -62,7 +62,7 @@ Apply **only after** your custom domain is live and indexed/accessible. When net
 >
 > I got tired of rebuilding spreadsheets every time a 10-step AI workflow blew past Zapier's task limits, so I built a static calculator that converts `(runs/month, steps/workflow, AI steps)` into each vendor's actual metering unit and shows the exact formula behind every estimate:
 >
-> https://yourdomain.com/?runs=5000&steps=10&ai=1
+> https://saasburn.com/?runs=5000&steps=10&ai=1
 >
 > For example, 5,000 runs of a 10-step workflow burns 45,000 Zapier tasks (~$339/mo annual) vs 50,000 Make credits (~$53/mo) vs 5,000 n8n Cloud executions (~$55/mo) vs ~$6–$12/mo self-hosted on a VPS.
 >
@@ -82,7 +82,7 @@ Apply **only after** your custom domain is live and indexed/accessible. When net
 > - **Latenode:** ~11.8k CPU seconds (10k free) -> **~$0.22/mo**
 >
 > I turned the math into a free interactive calculator where you can slide your own runs/steps, toggle AI steps or open-source only, and click **"Inspect math"** on any row to audit the formula:
-> https://yourdomain.com/?runs=8000&steps=6
+> https://saasburn.com/?runs=8000&steps=6
 >
 > If you spot any billing catch I missed (like Zapier's 2-step Free cap or Make's polling trigger credits), drop it in the comments and I'll add it to the methodology.
 
@@ -111,7 +111,7 @@ Apply **only after** your custom domain is live and indexed/accessible. When net
 **Tweet 3:**
 > I built a free, no-signup calculator covering 12 workflow & AI agent platforms (including Activepieces, Gumloop, Pipedream, Lindy, Dify, Windmill) with exact unit formulas + shareable links.
 >
-> Test your own runs & step count here: https://yourdomain.com/?runs=5000&steps=10&ai=1
+> Test your own runs & step count here: https://saasburn.com/?runs=5000&steps=10&ai=1
 
 ---
 

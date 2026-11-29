@@ -120,7 +120,7 @@
       "category": "classic-saas",
       "website": "https://www.make.com",
       "pricingUrl": "https://www.make.com/en/pricing",
-      "affiliateUrl": "https://www.make.com/en/register?pc=flowledger",
+      "affiliateUrl": "https://www.make.com/en/register?pc=saasburn",
       "affiliateCta": "Start free on Make",
       "affiliateProgram": {
         "hasProgram": true,
@@ -223,7 +223,7 @@
       "category": "open-source",
       "website": "https://n8n.io",
       "pricingUrl": "https://n8n.io/pricing/",
-      "affiliateUrl": "https://n8n.io/pricing/?ref=flowledger",
+      "affiliateUrl": "https://n8n.io/pricing/?ref=saasburn",
       "affiliateCta": "Try n8n Cloud",
       "affiliateProgram": {
         "hasProgram": true,
@@ -307,7 +307,7 @@
       "category": "open-source",
       "website": "https://docs.n8n.io/hosting/",
       "pricingUrl": "https://n8n.io/pricing/",
-      "affiliateUrl": "https://www.hostinger.com/vps-hosting?ref=flowledger",
+      "affiliateUrl": "https://www.hostinger.com/vps-hosting?ref=saasburn",
       "affiliateCta": "Deploy on $6/mo VPS",
       "affiliateProgram": {
         "hasProgram": true,
@@ -391,7 +391,7 @@
       "category": "open-source",
       "website": "https://www.activepieces.com",
       "pricingUrl": "https://www.activepieces.com/pricing",
-      "affiliateUrl": "https://www.activepieces.com/pricing?ref=flowledger",
+      "affiliateUrl": "https://www.activepieces.com/pricing?ref=saasburn",
       "affiliateCta": "Try Activepieces free",
       "affiliateProgram": {
         "hasProgram": true,
@@ -474,7 +474,7 @@
       "category": "developer",
       "website": "https://latenode.com",
       "pricingUrl": "https://latenode.com/pricing",
-      "affiliateUrl": "https://latenode.com/?ref=flowledger",
+      "affiliateUrl": "https://latenode.com/?ref=saasburn",
       "affiliateCta": "Start free on Latenode",
       "affiliateProgram": {
         "hasProgram": true,
@@ -550,7 +550,7 @@
       "category": "classic-saas",
       "website": "https://www.pabbly.com/connect/",
       "pricingUrl": "https://www.pabbly.com/connect/pricing/",
-      "affiliateUrl": "https://payments.pabbly.com/api/affurl/RVBDX0PW?ref=flowledger",
+      "affiliateUrl": "https://payments.pabbly.com/api/affurl/RVBDX0PW?ref=saasburn",
       "affiliateCta": "See Pabbly plans",
       "affiliateProgram": {
         "hasProgram": true,
@@ -642,7 +642,7 @@
       "category": "ai-native",
       "website": "https://www.gumloop.com",
       "pricingUrl": "https://www.gumloop.com/pricing",
-      "affiliateUrl": "https://www.gumloop.com/pricing?ref=flowledger",
+      "affiliateUrl": "https://www.gumloop.com/pricing?ref=saasburn",
       "affiliateCta": "Start Gumloop trial",
       "affiliateProgram": {
         "hasProgram": true,
@@ -707,7 +707,7 @@
       "category": "developer",
       "website": "https://pipedream.com",
       "pricingUrl": "https://pipedream.com/pricing",
-      "affiliateUrl": "https://pipedream.com/pricing?ref=flowledger",
+      "affiliateUrl": "https://pipedream.com/pricing?ref=saasburn",
       "affiliateCta": "Explore Pipedream",
       "affiliateProgram": {
         "hasProgram": false,
@@ -784,7 +784,7 @@
       "category": "ai-native",
       "website": "https://www.lindy.ai",
       "pricingUrl": "https://www.lindy.ai/pricing",
-      "affiliateUrl": "https://www.lindy.ai/?via=flowledger",
+      "affiliateUrl": "https://www.lindy.ai/?via=saasburn",
       "affiliateCta": "Try Lindy AI",
       "affiliateProgram": {
         "hasProgram": true,
@@ -862,7 +862,7 @@
       "category": "open-source",
       "website": "https://dify.ai",
       "pricingUrl": "https://dify.ai/pricing",
-      "affiliateUrl": "https://dify.ai/pricing?ref=flowledger",
+      "affiliateUrl": "https://dify.ai/pricing?ref=saasburn",
       "affiliateCta": "Launch Dify",
       "affiliateProgram": {
         "hasProgram": false,
@@ -945,7 +945,7 @@
       "category": "open-source",
       "website": "https://www.windmill.dev",
       "pricingUrl": "https://www.windmill.dev/pricing",
-      "affiliateUrl": "https://www.hostinger.com/vps-hosting?ref=flowledger",
+      "affiliateUrl": "https://www.hostinger.com/vps-hosting?ref=saasburn",
       "affiliateCta": "Self-host Windmill",
       "affiliateProgram": {
         "hasProgram": true,

@@ -35,7 +35,7 @@ export default function PriceAlertForm() {
           Accept: 'application/json',
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ email: trimmed, source: 'flowledger_price_alerts' }),
+        body: JSON.stringify({ email: trimmed, source: 'saasburn_price_alerts' }),
       });
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);

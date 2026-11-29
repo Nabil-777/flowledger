@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: process.env.SITE_URL || 'https://flowledger.io',
+  site: process.env.SITE_URL || 'https://saasburn.com',
   output: 'static',
   integrations: [
     react(),

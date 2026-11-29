@@ -49,8 +49,8 @@ jobs:
 
       - name: Commit & push updated data (triggers Cloudflare Pages / Vercel auto-deploy)
         run: |
-          git config user.name "flowledger-bot"
-          git config user.email "bot@flowledger.io"
+          git config user.name "saasburn-bot"
+          git config user.email "bot@saasburn.com"
           git add data/
           if git diff --staged --quiet; then
             echo "No data changes to commit."

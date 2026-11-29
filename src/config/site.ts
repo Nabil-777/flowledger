@@ -1,20 +1,20 @@
 /**
- * Central site configuration.
- * Swap `name`, `url`, analytics tokens, alert form endpoint, and affiliate URLs here before deploying.
+ * Central site configuration for SaaSBurn (https://saasburn.com).
+ * Swap analytics tokens, alert form endpoint, and affiliate URLs here as accounts get approved.
  */
 export const SITE = {
-  name: 'FlowLedger',
-  tagline: 'Workflow automation & AI agent pricing intelligence',
+  name: 'SaaSBurn',
+  tagline: 'Workflow & AI SaaS pricing intelligence',
   description:
-    'Compare real monthly costs across Zapier, Make, n8n, Activepieces, Latenode, Gumloop, Pipedream, Lindy, Dify, and Windmill using exact billing unit math.',
-  url: 'https://flowledger.io',
-  email: 'hello@flowledger.io',
-  twitterHandle: '@flowledger',
+    'Stop overpaying for automation. Compare real monthly bills across Zapier, Make, n8n, Activepieces, Latenode, Gumloop, Pipedream, Lindy, Dify, and Windmill using exact billing unit math.',
+  url: 'https://saasburn.com',
+  email: 'hello@saasburn.com',
+  twitterHandle: '@saasburn',
   ogImage: '/og-card.png',
   disclosureShort:
-    'Independent cost ledger. Some outbound links are affiliate links that help fund ongoing pricing checks at no extra cost to you.',
+    'Independent SaaS cost ledger. Some outbound links are affiliate links that help fund ongoing pricing checks at no extra cost to you.',
   disclosureFull:
-    'FlowLedger is reader-supported. When you sign up for a workflow platform or VPS host through links marked as partner links on this site, we may earn an affiliate commission at no extra cost to you. Commissions never influence our pricing math, rankings, or open-source coverage.',
+    'SaaSBurn is reader-supported. When you sign up for a workflow platform or VPS host through links marked as partner links on this site, we may earn an affiliate commission at no extra cost to you. Commissions never influence our pricing math, rankings, or open-source coverage.',
   /**
    * Recommended VPS / cloud host partner for self-hosted automation tools
    * (n8n Self-Hosted, Activepieces, Dify, Windmill).
@@ -23,13 +23,13 @@ export const SITE = {
   selfHostPartner: {
     name: 'Hostinger VPS',
     label: 'Deploy on a $6/mo VPS',
-    url: 'https://www.hostinger.com/vps-hosting?ref=flowledger',
+    url: 'https://www.hostinger.com/vps-hosting?ref=saasburn',
     note: 'One-click Docker template for n8n, Activepieces, and Dify.',
   },
   /**
-   * Free privacy-friendly analytics (leave blank until deployed on your custom domain).
+   * Free privacy-friendly analytics.
    * - Cloudflare Web Analytics: paste your token from dash.cloudflare.com -> Web Analytics
-   * - Plausible: set your domain if using Plausible Cloud/Self-Hosted
+   * - Plausible: set "saasburn.com" if using Plausible
    */
   analytics: {
     cloudflareBeaconToken: '',
@@ -49,7 +49,7 @@ export function buildOutboundUrl(baseUrl: string, slug: string, placement: strin
   try {
     const parsed = new URL(baseUrl);
     if (!parsed.searchParams.has('utm_source')) {
-      parsed.searchParams.set('utm_source', SITE.name.toLowerCase());
+      parsed.searchParams.set('utm_source', 'saasburn');
       parsed.searchParams.set('utm_medium', 'comparison');
       parsed.searchParams.set('utm_campaign', `${slug}_${placement}`);
     }
