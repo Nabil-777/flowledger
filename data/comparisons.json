@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29",
+  "updatedAt": "2026-11-30",
   "featuredPairs": [
     [
       "zapier",
@@ -351,6 +351,62 @@
       ],
       "migrationNote": "Beware of task consumption differences when switching: Pabbly Connect does not count filters, routers, and formatters as tasks, whereas multi-step Zapier workflows running high volumes can quickly push you into expensive billing brackets.",
       "updatedAt": "2026-11-29",
+      "source": "ai-synthesized"
+    },
+    "make-vs-pabbly-connect": {
+      "slug": "make-vs-pabbly-connect",
+      "toolA": "make",
+      "toolB": "pabbly-connect",
+      "headline": "Make bills every executed module credit, while Pabbly Connect makes internal steps and filters free.",
+      "summary": "Make uses a visual branching scenario builder where every executed module, trigger, and iterator consumes a credit. In contrast, Pabbly Connect bills external action tasks only, offering free internal steps and optional lifetime deals.",
+      "chooseAWhen": [
+        "You need advanced visual canvases for complex routers, error handlers, and JSON transforms",
+        "You require a generous free tier that includes 1,000 credits per month with multi-step workflows"
+      ],
+      "chooseBWhen": [
+        "Your workflows rely heavily on internal steps, filters, routers, and formatters that should remain free",
+        "You prefer flat pricing models or one-time lifetime deals with unlimited workflows and team members"
+      ],
+      "migrationNote": "Watch out for polling triggers and iterator loops on Make which burn credits even on empty checks or large arrays, unlike Pabbly which excludes internal steps from task counts.",
+      "updatedAt": "2026-11-30",
+      "source": "ai-synthesized"
+    },
+    "zapier-vs-latenode": {
+      "slug": "zapier-vs-latenode",
+      "toolA": "zapier",
+      "toolB": "latenode",
+      "headline": "Zapier uses predictable per-action billing; Latenode bills by CPU seconds.",
+      "summary": "Zapier charges per action step with a massive 7,000+ app catalog, while Latenode bills by CPU seconds with built-in headless browser capabilities and a 300+ app catalog. Zapier's free tier limits workflows to two steps, whereas Latenode offers a free tier with ten thousand CPU seconds and five active workflows.",
+      "chooseAWhen": [
+        "You require integrations from a catalog of over 7,000 native apps",
+        "Your workflows benefit from non-billable triggers, filters, and paths",
+        "You prefer predictable per-action task billing over execution-time metrics"
+      ],
+      "chooseBWhen": [
+        "You need built-in headless browser automation and an AI JavaScript code copilot",
+        "Your workflows involve fast API calls or multi-step loops that benefit from CPU-second billing",
+        "You want a pay-as-you-go model with a zero base platform fee"
+      ],
+      "migrationNote": "Switching from action-based tasks to CPU-second billing requires auditing slow API calls and heavy headless browser scraping, which can consume CPU seconds up to ten times faster than simple webhook relays.",
+      "updatedAt": "2026-11-30",
+      "source": "ai-synthesized"
+    },
+    "make-vs-latenode": {
+      "slug": "make-vs-latenode",
+      "toolA": "make",
+      "toolB": "latenode",
+      "headline": "Make bills per module credit, while Latenode charges by CPU seconds.",
+      "summary": "Make uses module-based credit billing where every execution step, iterator, and trigger consumes a unit. Latenode bills by CPU seconds with a pay-as-you-go model, where slow APIs, AI waits, and headless browser tasks consume runtime significantly faster.",
+      "chooseAWhen": [
+        "You need a large catalog of 2,000+ pre-built integrations.",
+        "Your workflows rely on traditional visual branching, routers, and error handlers."
+      ],
+      "chooseBWhen": [
+        "Your workflows require built-in headless browser scraping and JavaScript code copilots.",
+        "You prefer CPU-second billing for fast API calls and multi-step loops."
+      ],
+      "migrationNote": "Switching from Make's module credit model to Latenode's CPU-second billing means execution costs shift from counting steps to measuring exact runtime duration.",
+      "updatedAt": "2026-11-30",
       "source": "ai-synthesized"
     }
   }

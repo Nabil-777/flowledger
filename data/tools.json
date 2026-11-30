@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29",
+  "updatedAt": "2026-11-30",
   "tools": [
     {
       "slug": "zapier",
@@ -290,13 +290,13 @@
       "hiddenCatch": "Pricing is invoiced in EUR (€20–€60+); USD estimates fluctuate slightly with FX rates, and each sub-workflow trigger counts if called independently.",
       "github": {
         "repo": "n8n-io/n8n",
-        "stars": 212438,
-        "forks": 61697,
-        "openIssues": 1311,
-        "latestRelease": "n8n@2.49.8",
-        "latestReleaseDate": "2026-11-27",
+        "stars": 212613,
+        "forks": 61710,
+        "openIssues": 1340,
+        "latestRelease": "n8n@2.49.9",
+        "latestReleaseDate": "2026-11-30",
         "license": "NOASSERTION",
-        "syncedAt": "2026-11-29"
+        "syncedAt": "2026-11-30"
       }
     },
     {
@@ -374,13 +374,13 @@
       "hiddenCatch": "Budget 1–2 hours upfront for Docker/HTTPS setup and occasional upgrades; LLM API costs are still billed separately by OpenAI/Anthropic/Google.",
       "github": {
         "repo": "n8n-io/n8n",
-        "stars": 212438,
-        "forks": 61697,
-        "openIssues": 1311,
-        "latestRelease": "n8n@2.49.8",
-        "latestReleaseDate": "2026-11-27",
+        "stars": 212613,
+        "forks": 61710,
+        "openIssues": 1340,
+        "latestRelease": "n8n@2.49.9",
+        "latestReleaseDate": "2026-11-30",
         "license": "NOASSERTION",
-        "syncedAt": "2026-11-29"
+        "syncedAt": "2026-11-30"
       }
     },
     {
@@ -457,13 +457,13 @@
       "hiddenCatch": "Team tier jumps from $20 to $200/mo primarily for multi-seat collaboration & SSO; solo builders scaling past 10k credits often move to MIT self-hosting.",
       "github": {
         "repo": "activepieces/activepieces",
-        "stars": 25782,
-        "forks": 4547,
-        "openIssues": 963,
+        "stars": 25803,
+        "forks": 4559,
+        "openIssues": 941,
         "latestRelease": "0.94.0",
         "latestReleaseDate": "2026-11-25",
         "license": "NOASSERTION",
-        "syncedAt": "2026-11-29"
+        "syncedAt": "2026-11-30"
       }
     },
     {
@@ -769,13 +769,13 @@
       "hiddenCatch": "Free tier is strictly for development and testing; shipping multi-user production workflows jumps straight to the $99–$150/mo Startup plan.",
       "github": {
         "repo": "PipedreamHQ/pipedream",
-        "stars": 11804,
-        "forks": 5901,
-        "openIssues": 4814,
+        "stars": 11803,
+        "forks": 5906,
+        "openIssues": 4827,
         "latestRelease": null,
         "latestReleaseDate": null,
         "license": "NOASSERTION",
-        "syncedAt": "2026-11-29"
+        "syncedAt": "2026-11-30"
       }
     },
     {
@@ -930,13 +930,13 @@
       "hiddenCatch": "Dify Cloud's Sandbox is 200 lifetime credits (not monthly); for high-volume workflows, Docker self-hosting on a $12/mo VPS is the practical path.",
       "github": {
         "repo": "langgenius/dify",
-        "stars": 162101,
-        "forks": 25584,
-        "openIssues": 1334,
+        "stars": 162172,
+        "forks": 25610,
+        "openIssues": 1346,
         "latestRelease": "1.20.0",
         "latestReleaseDate": "2026-11-18",
         "license": "NOASSERTION",
-        "syncedAt": "2026-11-29"
+        "syncedAt": "2026-11-30"
       }
     },
     {
@@ -1012,13 +1012,13 @@
       "hiddenCatch": "If your team does not write Python or TypeScript, Windmill will feel like an IDE; stick to Make or n8n for no-code SaaS gluing.",
       "github": {
         "repo": "windmill-labs/windmill",
-        "stars": 18767,
-        "forks": 1178,
-        "openIssues": 865,
-        "latestRelease": "v1.889.1",
-        "latestReleaseDate": "2026-11-28",
+        "stars": 18779,
+        "forks": 1180,
+        "openIssues": 866,
+        "latestRelease": "v1.893.0",
+        "latestReleaseDate": "2026-11-30",
         "license": "NOASSERTION",
-        "syncedAt": "2026-11-29"
+        "syncedAt": "2026-11-30"
       }
     }
   ]

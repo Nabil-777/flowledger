@@ -1,6 +1,26 @@
 {
-  "updatedAt": "2026-11-29",
+  "updatedAt": "2026-11-30",
   "updates": [
+    {
+      "id": "gh-windmill-labs-windmill-v1.893.0",
+      "date": "2026-11-30",
+      "toolSlug": "windmill",
+      "toolName": "Windmill",
+      "type": "release",
+      "title": "Windmill v1.893.0 released",
+      "summary": "1.893.0 (2026-11-30) Features configurable CRAN repository url for R scripts (12759) (5b6ee10) Bug Fixes keep the cli login form reachable under a long admin reliance notice (12761) (0a4583b)",
+      "url": "https://github.com/windmill-labs/windmill/releases/tag/v1.893.0"
+    },
+    {
+      "id": "gh-n8n-io-n8n-n8n@2.49.9",
+      "date": "2026-11-30",
+      "toolSlug": "n8n-cloud",
+      "toolName": "n8n",
+      "type": "release",
+      "title": "n8n v2.49.9 released",
+      "summary": "2.49.9 (2026-11-30) Bug Fixes core: Ask the caller to reconnect when the OAuth2 refresh token is rejected (45454) (f243df4) core: Assign binary data stored before its execution to that execution (4...",
+      "url": "https://github.com/n8n-io/n8n/releases/tag/n8n%402.49.9"
+    },
     {
       "id": "drift-lindy-2026-11-29-46a347",
       "date": "2026-11-29",
