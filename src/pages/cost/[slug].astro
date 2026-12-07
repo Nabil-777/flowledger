@@ -1,0 +1,243 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateDisclosure from '../../components/AffiliateDisclosure.astro';
+import { buildOutboundUrl } from '../../config/site';
+import { getAllVolumeGuides, type ComputedVolumeGuide } from '../../lib/volume-pages';
+import { formatMoney } from '../../lib/pricing-engine';
+
+export function getStaticPaths() {
+  return getAllVolumeGuides().map((guide) => ({
+    params: { slug: guide.spec.slug },
+    props: { guide },
+  }));
+}
+
+interface Props {
+  guide: ComputedVolumeGuide;
+}
+
+const { guide } = Astro.props;
+const { spec, focusTool, focusAnnual, focusMonthly, llmEstimate, rankedAll, selfHostedTco, faqs } = guide;
+
+const relatedGuides = getAllVolumeGuides()
+  .filter((g) => g.spec.slug !== spec.slug)
+  .slice(0, 6);
+
+const faqJsonLd = {
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((faq) => ({
+    '@type': 'Question',
+    name: faq.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: faq.answer,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  title={spec.title}
+  description={spec.metaDescription}
+  jsonLd={faqJsonLd}
+>
+  <nav aria-label="Breadcrumb" class="text-xs text-ink-muted">
+    <a href="/" class="hover:text-ink">Calculator</a>
+    <span class="mx-1.5">/</span>
+    <a href="/cost" class="hover:text-ink">Volume guides</a>
+    <span class="mx-1.5">/</span>
+    <span class="text-ink">{spec.volumeLabel}</span>
+  </nav>
+
+  <header class="mt-4 max-w-3xl">
+    <h1 class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+      {spec.h1}
+    </h1>
+    <p class="mt-3 text-base leading-relaxed text-ink-muted">
+      {spec.equivalentExplanation}
+    </p>
+  </header>
+
+  <div class="mt-5">
+    <AffiliateDisclosure compact />
+  </div>
+
+  {/* Executive Cost Snapshot */}
+  <section class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="rounded-lg border border-line bg-surface p-4">
+      <div class="text-xs text-ink-muted">{focusTool.name} (Annual)</div>
+      <div class="mt-1 font-mono text-2xl font-bold text-ink tabular-nums">
+        {formatMoney(focusAnnual.monthlyCost)}<span class="text-xs font-normal text-ink-muted">/mo</span>
+      </div>
+      <div class="mt-0.5 text-xs text-ink-muted">{focusAnnual.tierName}</div>
+    </div>
+
+    <div class="rounded-lg border border-line bg-surface p-4">
+      <div class="text-xs text-ink-muted">{focusTool.name} (Monthly)</div>
+      <div class="mt-1 font-mono text-2xl font-bold text-alert tabular-nums">
+        {formatMoney(focusMonthly.monthlyCost)}<span class="text-xs font-normal text-ink-muted">/mo</span>
+      </div>
+      <div class="mt-0.5 text-xs text-ink-muted">Month-to-month billing</div>
+    </div>
+
+    <div class="rounded-lg border border-line bg-surface p-4">
+      <div class="text-xs text-ink-muted">Self-Hosted n8n (Raw VPS)</div>
+      <div class="mt-1 font-mono text-2xl font-bold text-savings tabular-nums">
+        {formatMoney(selfHostedTco.monthlyCost - selfHostedTco.selfHostOpsCost)}<span class="text-xs font-normal text-ink-muted">/mo</span>
+      </div>
+      <div class="mt-0.5 text-xs text-ink-muted">VPS only (excl. DevOps ops)</div>
+    </div>
+
+    <div class="rounded-lg border border-line bg-surface p-4">
+      <div class="text-xs text-ink-muted">Self-Hosted n8n (True TCO)</div>
+      <div class="mt-1 font-mono text-2xl font-bold text-ink tabular-nums">
+        {formatMoney(selfHostedTco.monthlyCost)}<span class="text-xs font-normal text-ink-muted">/mo</span>
+      </div>
+      <div class="mt-0.5 text-xs text-ink-muted">Incl. ~2 hrs/mo ($120) ops</div>
+    </div>
+  </section>
+
+  {/* Key analytical insight + Interactive deep link */}
+  <section class="mt-6 rounded-lg border border-teal-200 bg-accent-soft p-5">
+    <div class="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+      <div class="max-w-2xl">
+        <h2 class="text-sm font-semibold text-ink">Key cost insight</h2>
+        <p class="mt-1 text-sm leading-relaxed text-ink-muted">{spec.editorialInsight}</p>
+        {llmEstimate && (
+          <p class="mt-1.5 font-mono text-xs text-ink">
+            LLM API tokens ({llmEstimate.model.name}): {formatMoney(llmEstimate.monthlyLlmCost)}/mo included for BYOK platforms below.
+          </p>
+        )}
+      </div>
+      <div class="flex shrink-0 flex-wrap gap-2">
+        <a
+          href={`/${spec.calculatorQuery}`}
+          class="rounded-md bg-accent px-3.5 py-2 text-xs font-medium text-white hover:bg-accent-hover"
+        >
+          Customize in calculator
+        </a>
+        <a
+          href={`/roi-calculator?bill=${Math.round(focusAnnual.monthlyCost)}&runs=${spec.workload.runsPerMonth}&steps=${spec.workload.stepsPerWorkflow}`}
+          class="rounded-md border border-line bg-surface px-3.5 py-2 text-xs font-medium text-ink hover:bg-slate-50"
+        >
+          Generate CFO ROI brief
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {/* Complete 12-platform comparison table at this exact volume */}
+  <section class="mt-10">
+    <h2 class="text-xl font-semibold tracking-tight text-ink">
+      All 12 platforms compared at {spec.volumeLabel}
+    </h2>
+    <p class="mt-1 text-sm text-ink-muted">
+      Ranked from lowest to highest estimated monthly spend (annual billing).
+    </p>
+
+    <div class="mt-4 overflow-hidden rounded-lg border border-line bg-surface">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="border-b border-line bg-slate-50 text-xs font-medium text-ink-muted">
+            <tr>
+              <th class="px-4 py-3 sm:px-6">Platform</th>
+              <th class="px-4 py-3">Matched tier & units</th>
+              <th class="px-4 py-3 text-right">Est. monthly</th>
+              <th class="px-4 py-3 text-right">vs {focusTool.shortName}</th>
+              <th class="px-4 py-3 text-right sm:px-6">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            {rankedAll.map(({ tool, estimate, totalWithLlm, monthlySavingsVsFocus, savingsPctVsFocus }) => {
+              const isFocus = tool.slug === focusTool.slug;
+              const outbound = buildOutboundUrl(tool.affiliateUrl, tool.slug, `vol_${spec.slug}`);
+              return (
+                <tr class:list={[isFocus ? 'bg-slate-50 font-medium' : 'hover:bg-slate-50/60']}>
+                  <td class="px-4 py-3.5 sm:px-6">
+                    <a href={`/tools/${tool.slug}`} class="font-semibold text-ink hover:text-accent">
+                      {tool.name}
+                    </a>
+                    {isFocus && (
+                      <span class="ml-2 rounded bg-slate-200 px-1.5 py-0.5 text-[11px] text-ink">
+                        Baseline
+                      </span>
+                    )}
+                    {estimate.isRuntimeEstimate && (
+                      <span class="ml-1.5 rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[11px] text-amber-800">
+                        Est. runtime
+                      </span>
+                    )}
+                  </td>
+                  <td class="px-4 py-3.5 text-xs text-ink-muted">
+                    <div>{estimate.tierName}</div>
+                    <div class="font-mono text-[11px]">
+                      {estimate.isSelfHostedInfraOnly
+                        ? 'VPS only (excl. ops)'
+                        : `${estimate.billableUnits.toLocaleString()} ${estimate.unitLabel.toLowerCase()}`}
+                    </div>
+                  </td>
+                  <td class="px-4 py-3.5 text-right font-mono font-semibold tabular-nums text-ink">
+                    {formatMoney(totalWithLlm)}/mo
+                  </td>
+                  <td class="px-4 py-3.5 text-right text-xs sm:text-sm">
+                    {isFocus ? (
+                      <span class="text-ink-muted">Baseline</span>
+                    ) : monthlySavingsVsFocus > 0 ? (
+                      <span class="font-medium text-savings tabular-nums">
+                        Save {formatMoney(monthlySavingsVsFocus)}/mo ({savingsPctVsFocus}%)
+                      </span>
+                    ) : (
+                      <span class="text-ink-muted tabular-nums">
+                        +{formatMoney(Math.abs(monthlySavingsVsFocus))}/mo
+                      </span>
+                    )}
+                  </td>
+                  <td class="px-4 py-3.5 text-right sm:px-6">
+                    <a
+                      href={outbound}
+                      target="_blank"
+                      rel={tool.affiliateProgram.isPartnerLink ? 'sponsored nofollow noopener noreferrer' : 'nofollow noopener noreferrer'}
+                      class="inline-block rounded-md bg-ink px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800"
+                    >
+                      {tool.affiliateCta}
+                    </a>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {/* FAQ */}
+  <section class="mt-10 max-w-3xl">
+    <h2 class="text-xl font-semibold tracking-tight text-ink">
+      Frequently asked questions
+    </h2>
+    <div class="mt-4 divide-y divide-line rounded-lg border border-line bg-surface">
+      {faqs.map((faq) => (
+        <div class="p-5">
+          <h3 class="text-sm font-semibold text-ink">{faq.question}</h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-ink-muted">{faq.answer}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  {/* Related volume guides */}
+  <section class="mt-10">
+    <h2 class="text-lg font-semibold text-ink">Other exact volume guides</h2>
+    <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {relatedGuides.map((rel) => (
+        <a
+          href={`/cost/${rel.spec.slug}`}
+          class="rounded-lg border border-line bg-surface px-4 py-3 text-sm font-medium text-ink hover:border-slate-300 hover:text-accent"
+        >
+          {rel.spec.volumeLabel}
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

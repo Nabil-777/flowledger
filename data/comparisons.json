@@ -120,6 +120,30 @@
     [
       "latenode",
       "activepieces"
+    ],
+    [
+      "latenode",
+      "n8n-self-hosted"
+    ],
+    [
+      "latenode",
+      "gumloop"
+    ],
+    [
+      "dify",
+      "activepieces"
+    ],
+    [
+      "make",
+      "lindy"
+    ],
+    [
+      "gumloop",
+      "activepieces"
+    ],
+    [
+      "n8n-self-hosted",
+      "dify"
     ]
   ],
   "overrides": {

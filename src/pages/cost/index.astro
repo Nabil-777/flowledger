@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllVolumeGuides } from '../../lib/volume-pages';
+import { formatMoney } from '../../lib/pricing-engine';
+
+const guides = getAllVolumeGuides();
+---
+
+<BaseLayout
+  title="Automation Volume Pricing Guides (10K–100K Runs)"
+  description="Exact 2026 monthly cost breakdowns for 10K, 25K, 50K, and 100K Zapier tasks, Make credits, n8n executions, and AI agent workloads."
+>
+  <section class="max-w-3xl">
+    <h1 class="text-3xl font-bold tracking-tight text-ink">
+      Exact volume pricing guides
+    </h1>
+    <p class="mt-2 text-base text-ink-muted">
+      Look up the exact monthly invoice at specific Zapier task, Make credit, n8n execution, and AI agent volumes—including self-hosted DevOps TCO and cheaper alternatives.
+    </p>
+  </section>
+
+  <div class="mt-8 grid gap-4 md:grid-cols-2">
+    {guides.map((guide) => {
+      const bestManaged = guide.rankedAll.find(
+        (r) => !r.estimate.isSelfHostedInfraOnly && r.tool.slug !== guide.focusTool.slug
+      );
+      return (
+        <article class="flex flex-col justify-between rounded-lg border border-line bg-surface p-5">
+          <div>
+            <div class="flex items-baseline justify-between gap-2">
+              <a
+                href={`/cost/${guide.spec.slug}`}
+                class="text-base font-semibold text-ink hover:text-accent"
+              >
+                {guide.spec.volumeLabel}
+              </a>
+              <span class="font-mono text-sm font-semibold text-ink tabular-nums">
+                {formatMoney(guide.focusAnnual.monthlyCost)}/mo
+              </span>
+            </div>
+            <p class="mt-1.5 text-xs leading-relaxed text-ink-muted">
+              {guide.spec.editorialInsight}
+            </p>
+          </div>
+
+          <div class="mt-4 flex items-center justify-between border-t border-line pt-3 text-xs">
+            <span class="text-ink-muted">
+              {bestManaged ? (
+                <>
+                  Cheapest SaaS: <strong class="font-medium text-ink">{bestManaged.tool.shortName}</strong> ({formatMoney(bestManaged.totalWithLlm)}/mo)
+                </>
+              ) : (
+                'Compare all 12 platforms'
+              )}
+            </span>
+            <a
+              href={`/cost/${guide.spec.slug}`}
+              class="font-medium text-accent hover:underline"
+            >
+              Read breakdown
+            </a>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</BaseLayout>

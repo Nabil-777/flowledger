@@ -20,6 +20,23 @@ const tools = getAllTools();
     </p>
   </section>
 
+  <section class="mt-6 rounded-lg border border-amber-200 bg-amber-50/70 p-4 sm:p-5">
+    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+      <div>
+        <div class="text-sm font-semibold text-ink">Migrating off Relay.app after shutdown?</div>
+        <p class="mt-0.5 text-xs text-ink-muted">
+          Compare top human-in-the-loop and AI workflow replacements (Activepieces, n8n, Make, Gumloop, Lindy) with a 30-minute migration checklist.
+        </p>
+      </div>
+      <a
+        href="/alternatives/relay-app"
+        class="inline-flex shrink-0 items-center justify-center rounded-md bg-ink px-3.5 py-2 text-xs font-medium text-white hover:bg-slate-800"
+      >
+        Read Relay.app migration guide
+      </a>
+    </div>
+  </section>
+
   <div class="mt-8 grid gap-4 md:grid-cols-2">
     {tools.map((tool) => {
       const topAlts = getRankedAlternatives(tool).slice(0, 3);
