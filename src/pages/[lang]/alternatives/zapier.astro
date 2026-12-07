@@ -1,0 +1,203 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AffiliateDisclosure from '../../../components/AffiliateDisclosure.astro';
+import { buildOutboundUrl } from '../../../config/site';
+import { getCategoryLabel, getToolBySlug } from '../../../lib/data';
+import { getRankedAlternatives } from '../../../lib/comparisons';
+import { formatMoney } from '../../../lib/pricing-engine';
+import {
+  NON_DEFAULT_LOCALES,
+  getUiCopy,
+  localizedHref,
+  type Locale,
+} from '../../../lib/i18n';
+
+export function getStaticPaths() {
+  return NON_DEFAULT_LOCALES.map((lang) => ({
+    params: { lang },
+    props: { lang },
+  }));
+}
+
+interface Props {
+  lang: Exclude<Locale, 'en'>;
+}
+
+const { lang } = Astro.props;
+const ui = getUiCopy(lang);
+const targetTool = getToolBySlug('zapier')!;
+const ranked = getRankedAlternatives(targetTool);
+
+const cheapestManaged = ranked.find((r) => !r.agencyEstimate.isSelfHostedInfraOnly);
+const cheapestOpenSource = ranked.find((r) => r.tool.openSource && r.tool.selfHostable);
+const bestAiNative = ranked.find((r) => r.tool.category === 'ai-native' || r.tool.slug === 'dify');
+---
+
+<BaseLayout
+  title={ui.zapierAlts.metaTitle}
+  description={ui.zapierAlts.metaDescription}
+  lang={lang}
+>
+  <nav aria-label="Breadcrumb" class="text-xs text-ink-muted">
+    <a href={localizedHref(lang, '/')} class="hover:text-ink">{ui.nav.calculator}</a>
+    <span class="mx-1.5">/</span>
+    <span class="text-ink">{ui.nav.alternatives}: Zapier</span>
+  </nav>
+
+  <header class="mt-4 max-w-3xl">
+    <h1 class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+      {ui.zapierAlts.h1}
+    </h1>
+    <p class="mt-3 text-base leading-relaxed text-ink-muted">
+      {ui.zapierAlts.subtitle}
+    </p>
+  </header>
+
+  <div class="mt-5">
+    <AffiliateDisclosure lang={lang} compact />
+  </div>
+
+  {/* Quick summary picks */}
+  <section class="mt-6 grid gap-4 md:grid-cols-3">
+    {cheapestManaged && (
+      <div class="rounded-lg border border-line bg-surface p-4">
+        <div class="text-xs font-medium text-accent">{ui.zapierAlts.cheapestManaged}</div>
+        <div class="mt-1 flex items-baseline justify-between gap-2">
+          <a href={`/tools/${cheapestManaged.tool.slug}/`} class="text-base font-semibold text-ink hover:text-accent">
+            {cheapestManaged.tool.name}
+          </a>
+          <span dir="ltr" class="inline-block font-mono text-sm font-semibold text-savings tabular-nums">
+            {formatMoney(cheapestManaged.agencyEstimate.monthlyCost)}/mo
+          </span>
+        </div>
+        <p class="mt-1.5 text-xs text-ink-muted">{cheapestManaged.tool.tagline}</p>
+      </div>
+    )}
+
+    {cheapestOpenSource && (
+      <div class="rounded-lg border border-line bg-surface p-4">
+        <div class="text-xs font-medium text-accent">{ui.zapierAlts.bestOpenSource}</div>
+        <div class="mt-1 flex items-baseline justify-between gap-2">
+          <a href={`/tools/${cheapestOpenSource.tool.slug}/`} class="text-base font-semibold text-ink hover:text-accent">
+            {cheapestOpenSource.tool.name}
+          </a>
+          <span dir="ltr" class="inline-block font-mono text-sm font-semibold text-savings tabular-nums">
+            {formatMoney(cheapestOpenSource.agencyEstimate.monthlyCost)}/mo
+          </span>
+        </div>
+        <p class="mt-1.5 text-xs text-ink-muted">{cheapestOpenSource.tool.tagline}</p>
+      </div>
+    )}
+
+    {bestAiNative && (
+      <div class="rounded-lg border border-line bg-surface p-4">
+        <div class="text-xs font-medium text-accent">{ui.zapierAlts.bestAiFirst}</div>
+        <div class="mt-1 flex items-baseline justify-between gap-2">
+          <a href={`/tools/${bestAiNative.tool.slug}/`} class="text-base font-semibold text-ink hover:text-accent">
+            {bestAiNative.tool.name}
+          </a>
+          <span dir="ltr" class="inline-block font-mono text-sm font-semibold text-ink tabular-nums">
+            {formatMoney(bestAiNative.aiEstimate.monthlyCost)}/mo
+          </span>
+        </div>
+        <p class="mt-1.5 text-xs text-ink-muted">{bestAiNative.tool.tagline}</p>
+      </div>
+    )}
+  </section>
+
+  {/* Complete ranked alternatives table */}
+  <section class="mt-10">
+    <h2 class="text-xl font-semibold tracking-tight text-ink">
+      {ui.zapierAlts.tableTitle}
+    </h2>
+
+    <div class="mt-4 overflow-hidden rounded-lg border border-line bg-surface">
+      <div class="overflow-x-auto">
+        <table class="w-full text-start text-sm">
+          <thead class="border-b border-line bg-slate-50 text-xs font-medium text-ink-muted">
+            <tr>
+              <th class="px-4 py-3 text-start sm:px-6">{ui.calc.colPlatform}</th>
+              <th class="px-4 py-3 text-end">8k × 6</th>
+              <th class="px-4 py-3 text-end">AI 5k × 10</th>
+              <th class="px-4 py-3 text-end">vs Zapier</th>
+              <th class="px-4 py-3 text-end sm:px-6">{ui.calc.colAction}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            {ranked.map(({ tool, agencyEstimate, aiEstimate, monthlySavings, savingsPct }) => {
+              const outbound = buildOutboundUrl(
+                tool.affiliateUrl,
+                tool.slug,
+                `alt_zapier_${lang}`
+              );
+              return (
+                <tr class="hover:bg-slate-50/60">
+                  <td class="px-4 py-4 sm:px-6">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <a href={`/tools/${tool.slug}/`} class="font-semibold text-ink hover:text-accent">
+                        {tool.name}
+                      </a>
+                      <span class="rounded border border-line bg-slate-50 px-1.5 py-0.5 text-[11px] text-ink-muted">
+                        {getCategoryLabel(tool.category)}
+                      </span>
+                    </div>
+                    <p class="mt-0.5 max-w-xs text-xs text-ink-muted">
+                      {agencyEstimate.tierName} · {tool.billing.unitLabel}
+                    </p>
+                  </td>
+                  <td class="px-4 py-4 text-end font-mono font-semibold tabular-nums text-ink">
+                    <span dir="ltr" class="inline-block">{formatMoney(agencyEstimate.monthlyCost)}/mo</span>
+                  </td>
+                  <td class="px-4 py-4 text-end font-mono text-xs tabular-nums text-ink-muted sm:text-sm">
+                    <span dir="ltr" class="inline-block">{formatMoney(aiEstimate.monthlyCost)}/mo</span>
+                  </td>
+                  <td class="px-4 py-4 text-end text-xs sm:text-sm">
+                    {monthlySavings > 0 ? (
+                      <span class="font-medium text-savings tabular-nums">
+                        {ui.calc.savePerMo}{' '}
+                        <span dir="ltr" class="inline-block font-mono">
+                          {formatMoney(monthlySavings)}/mo (-{savingsPct}%)
+                        </span>
+                      </span>
+                    ) : monthlySavings < 0 ? (
+                      <span dir="ltr" class="inline-block font-mono text-ink-muted tabular-nums">
+                        +{formatMoney(Math.abs(monthlySavings))}/mo
+                      </span>
+                    ) : (
+                      <span class="text-ink-muted">{ui.labels.tieWord}</span>
+                    )}
+                  </td>
+                  <td class="px-4 py-4 text-end sm:px-6">
+                    <a
+                      href={outbound}
+                      target="_blank"
+                      rel={tool.affiliateProgram.isPartnerLink ? 'sponsored nofollow noopener noreferrer' : 'nofollow noopener noreferrer'}
+                      class="inline-block whitespace-nowrap rounded-md bg-ink px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800"
+                    >
+                      {tool.affiliateCta}
+                    </a>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="mt-8 flex flex-wrap items-center gap-4 text-sm">
+    <a href={localizedHref(lang, '/')} class="font-medium text-accent hover:underline">
+      {ui.zapierAlts.backToCalc}
+    </a>
+    <a href={localizedHref(lang, '/roi-calculator/')} class="font-medium text-ink-muted hover:text-ink hover:underline">
+      {ui.home.roiBannerCta}
+    </a>
+    <a href={localizedHref(lang, '/compare/zapier-vs-make/')} class="font-medium text-ink-muted hover:text-ink hover:underline">
+      Zapier vs Make
+    </a>
+    <a href={localizedHref(lang, '/compare/zapier-vs-n8n-cloud/')} class="font-medium text-ink-muted hover:text-ink hover:underline">
+      Zapier vs n8n Cloud
+    </a>
+  </div>
+</BaseLayout>

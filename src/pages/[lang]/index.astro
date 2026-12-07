@@ -1,0 +1,239 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateDisclosure from '../../components/AffiliateDisclosure.astro';
+import PricingCalculator from '../../components/PricingCalculator';
+import { SITE } from '../../config/site';
+import { getAllTools } from '../../lib/data';
+import { getAllComparisons } from '../../lib/comparisons';
+import { formatMoney } from '../../lib/pricing-engine';
+import {
+  NON_DEFAULT_LOCALES,
+  getUiCopy,
+  localizedHref,
+  type Locale,
+} from '../../lib/i18n';
+
+export function getStaticPaths() {
+  return NON_DEFAULT_LOCALES.map((lang) => ({
+    params: { lang },
+    props: { lang },
+  }));
+}
+
+interface Props {
+  lang: Exclude<Locale, 'en'>;
+}
+
+const { lang } = Astro.props;
+const ui = getUiCopy(lang);
+const tools = getAllTools();
+const comparisons = getAllComparisons();
+
+const featuredSlugs = [
+  'zapier-vs-make',
+  'zapier-vs-n8n-cloud',
+  'make-vs-n8n-cloud',
+  'n8n-cloud-vs-n8n-self-hosted',
+  'zapier-vs-activepieces',
+  'zapier-vs-latenode',
+];
+
+const featuredComparisons = featuredSlugs
+  .map((slug) => comparisons.find((c) => c.slug === slug))
+  .filter((c): c is NonNullable<typeof c> => Boolean(c));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: `${SITE.name} — ${ui.home.metaTitle}`,
+  url: new URL(localizedHref(lang, '/'), SITE.url).toString(),
+  inLanguage: lang,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any',
+  description: ui.home.metaDescription,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+};
+---
+
+<BaseLayout
+  title={ui.home.metaTitle}
+  description={ui.home.metaDescription}
+  lang={lang}
+  jsonLd={jsonLd}
+>
+  <section class="max-w-3xl">
+    <h1 class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+      {ui.home.h1}
+    </h1>
+    <p class="mt-3 text-base leading-relaxed text-ink-muted">
+      {ui.home.subtitle}
+    </p>
+  </section>
+
+  <div class="mt-5">
+    <AffiliateDisclosure lang={lang} compact />
+  </div>
+
+  <div class="mt-6">
+    <PricingCalculator client:load tools={tools} lang={lang} initialPresetId="agency" />
+  </div>
+
+  {/* Localized ROI Brief Callout */}
+  <section class="mt-8 rounded-lg border border-teal-200 bg-accent-soft p-5 sm:p-6">
+    <div class="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+      <div class="max-w-2xl">
+        <h2 class="text-base font-semibold text-ink sm:text-lg">
+          {ui.home.roiBannerTitle}
+        </h2>
+        <p class="mt-1 text-sm text-ink-muted">
+          {ui.home.roiBannerText}
+        </p>
+      </div>
+      <a
+        href={localizedHref(lang, '/roi-calculator/')}
+        class="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
+      >
+        {ui.home.roiBannerCta}
+      </a>
+    </div>
+  </section>
+
+  {/* Why billing units diverge */}
+  <section class="mt-14">
+    <div class="max-w-2xl">
+      <h2 class="text-xl font-semibold tracking-tight text-ink">
+        {ui.home.whyTitle}
+      </h2>
+      <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+        {ui.home.whySubtitle}
+      </p>
+    </div>
+
+    <div class="mt-5 overflow-hidden rounded-lg border border-line bg-surface">
+      <div class="overflow-x-auto">
+        <table class="w-full text-start text-sm">
+          <thead class="border-b border-line bg-slate-50 text-xs font-medium text-ink-muted">
+            <tr>
+              <th class="px-4 py-3 text-start sm:px-6">{ui.calc.colPlatform}</th>
+              <th class="px-4 py-3 text-start">5,000 × 10</th>
+              <th class="px-4 py-3 text-end sm:px-6">{ui.calc.colMonthly}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line text-xs sm:text-sm">
+            <tr>
+              <td class="px-4 py-3.5 font-medium text-ink sm:px-6">Zapier / Pabbly (Tasks)</td>
+              <td class="px-4 py-3.5 font-mono tabular-nums text-ink" dir="ltr">45,000 tasks</td>
+              <td class="px-4 py-3.5 text-end font-mono tabular-nums text-alert sm:px-6" dir="ltr">$339/mo (Zapier)</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3.5 font-medium text-ink sm:px-6">Make / Activepieces (Credits)</td>
+              <td class="px-4 py-3.5 font-mono tabular-nums text-ink" dir="ltr">50,000 credits</td>
+              <td class="px-4 py-3.5 text-end font-mono tabular-nums text-ink sm:px-6" dir="ltr">$53/mo (Make)</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3.5 font-medium text-ink sm:px-6">n8n Cloud / Dify (Executions)</td>
+              <td class="px-4 py-3.5 font-mono font-semibold tabular-nums text-accent" dir="ltr">5,000 executions</td>
+              <td class="px-4 py-3.5 text-end font-mono font-semibold tabular-nums text-savings sm:px-6" dir="ltr">$55/mo (n8n Cloud)</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3.5 font-medium text-ink sm:px-6">n8n Self-Hosted / Windmill (VPS)</td>
+              <td class="px-4 py-3.5 font-mono font-semibold tabular-nums text-accent" dir="ltr">Unlimited / VPS</td>
+              <td class="px-4 py-3.5 text-end font-mono font-semibold tabular-nums text-savings sm:px-6" dir="ltr">$6–$12/mo (+ops)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {/* Featured comparisons & localized deep-links */}
+  <section class="mt-14">
+    <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+      <div>
+        <h2 class="text-xl font-semibold tracking-tight text-ink">
+          {ui.home.topComparisonsTitle}
+        </h2>
+        <p class="mt-1 text-sm text-ink-muted">
+          {ui.home.topComparisonsSubtitle}
+        </p>
+      </div>
+      <a
+        href={localizedHref(lang, '/alternatives/zapier/')}
+        class="text-sm font-medium text-accent hover:underline"
+      >
+        {ui.zapierAlts.h1}
+      </a>
+    </div>
+
+    <div class="mt-5 overflow-hidden rounded-lg border border-line bg-surface">
+      <div class="overflow-x-auto">
+        <table class="w-full text-start text-sm">
+          <thead class="border-b border-line bg-slate-50 text-xs font-medium text-ink-muted">
+            <tr>
+              <th class="px-4 py-3 text-start sm:px-6">{ui.nav.comparisons}</th>
+              <th class="px-4 py-3 text-end">A (8k × 6)</th>
+              <th class="px-4 py-3 text-end">B (8k × 6)</th>
+              <th class="px-4 py-3 text-end">{ui.labels.lowerCostCol}</th>
+              <th class="px-4 py-3 text-end sm:px-6">{ui.calc.colAction}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            {featuredComparisons.map((comp) => {
+              const agency = comp.benchmarks[1];
+              const winnerName =
+                agency.winner === 'A'
+                  ? comp.toolA.shortName
+                  : agency.winner === 'B'
+                    ? comp.toolB.shortName
+                    : ui.labels.tieWord;
+              const isLocalizedDuel =
+                comp.slug === 'zapier-vs-make' || comp.slug === 'zapier-vs-n8n-cloud';
+              const compHref = isLocalizedDuel
+                ? localizedHref(lang, `/compare/${comp.slug}/`)
+                : `/compare/${comp.slug}/`;
+              return (
+                <tr class="hover:bg-slate-50/60">
+                  <td class="px-4 py-3.5 font-medium text-ink sm:px-6">
+                    <a href={compHref} class="hover:text-accent">
+                      {comp.toolA.name} vs {comp.toolB.name}
+                    </a>
+                  </td>
+                  <td class="px-4 py-3.5 text-end font-mono text-xs tabular-nums text-ink-muted sm:text-sm">
+                    <span dir="ltr" class="inline-block">{formatMoney(agency.costA.monthlyCost)}/mo</span>
+                  </td>
+                  <td class="px-4 py-3.5 text-end font-mono text-xs tabular-nums text-ink-muted sm:text-sm">
+                    <span dir="ltr" class="inline-block">{formatMoney(agency.costB.monthlyCost)}/mo</span>
+                  </td>
+                  <td class="px-4 py-3.5 text-end text-xs sm:text-sm">
+                    {agency.winner === 'tie' ? (
+                      <span class="text-ink-muted">{ui.labels.tieWord}</span>
+                    ) : (
+                      <span class="font-medium text-savings">
+                        {winnerName} (<span dir="ltr" class="inline-block font-mono">-{agency.savingsPct}%</span>)
+                      </span>
+                    )}
+                  </td>
+                  <td class="px-4 py-3.5 text-end sm:px-6">
+                    <a href={compHref} class="text-xs font-medium text-accent hover:underline">
+                      {ui.home.compareCta}
+                    </a>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="mt-4 flex flex-wrap items-center gap-4 text-xs">
+      <a href="/compare/" class="font-medium text-accent hover:underline">
+        {ui.home.exploreEnglishNote}
+      </a>
+    </div>
+  </section>
+</BaseLayout>

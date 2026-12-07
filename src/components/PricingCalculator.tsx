@@ -27,12 +27,14 @@ import {
   type TokenProfile,
 } from '../lib/llm-engine';
 import { buildOutboundUrl, trackOutboundClick } from '../config/site';
+import { getUiCopy, localizedHref, type Locale } from '../lib/i18n';
 
 interface PricingCalculatorProps {
   tools: Tool[];
   /** Optional: restrict rows to a 2-tool head-to-head duel (used on /compare/[slug]) */
   compareSlugs?: [string, string];
   initialPresetId?: string;
+  lang?: Locale;
 }
 
 interface CombinedRow {
@@ -70,7 +72,9 @@ export default function PricingCalculator({
   tools,
   compareSlugs,
   initialPresetId = 'agency',
+  lang = 'en',
 }: PricingCalculatorProps) {
+  const copy = getUiCopy(lang).calc;
   const defaultPreset =
     WORKLOAD_PRESETS.find((p) => p.id === initialPresetId) ?? WORKLOAD_PRESETS[1];
 
@@ -324,12 +328,10 @@ export default function PricingCalculator({
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div>
             <h2 className="text-base font-semibold text-ink sm:text-lg">
-              {isDuelMode
-                ? 'Interactive cost duel'
-                : 'Monthly workflow + LLM cost ledger'}
+              {isDuelMode ? copy.titleDuel : copy.titleFull}
             </h2>
             <p className="mt-0.5 text-sm text-ink-muted">
-              Adjust monthly runs, step depth, and LLM API tokens to compare real total invoices.
+              {copy.subtitle}
             </p>
           </div>
 
@@ -352,7 +354,7 @@ export default function PricingCalculator({
                       : 'border-line bg-surface text-ink-muted hover:border-slate-300 hover:text-ink'
                   }`}
                 >
-                  {preset.label}
+                  {copy.presets[preset.id] ?? preset.label}
                 </button>
               );
             })}
@@ -368,9 +370,12 @@ export default function PricingCalculator({
                 htmlFor="runs-slider"
                 className="text-xs font-medium text-ink-muted"
               >
-                Workflow runs per month
+                {copy.runsLabel}
               </label>
-              <span className="font-mono text-base font-semibold text-ink tabular-nums">
+              <span
+                dir="ltr"
+                className="font-mono text-base font-semibold text-ink tabular-nums"
+              >
                 {runsPerMonth.toLocaleString()}
               </span>
             </div>
@@ -388,9 +393,9 @@ export default function PricingCalculator({
               className="ledger-slider mt-3"
             />
             <div className="mt-1.5 flex justify-between font-mono text-[11px] text-ink-muted">
-              <span>500</span>
-              <span>8,000</span>
-              <span>100,000</span>
+              <span dir="ltr">500</span>
+              <span dir="ltr">8,000</span>
+              <span dir="ltr">100,000</span>
             </div>
           </div>
 
@@ -401,10 +406,11 @@ export default function PricingCalculator({
                 htmlFor="steps-slider"
                 className="text-xs font-medium text-ink-muted"
               >
-                Steps per workflow (incl. trigger)
+                {copy.stepsLabel}
               </label>
-              <span className="font-mono text-base font-semibold text-ink tabular-nums">
-                {stepsPerWorkflow} steps
+              <span className="text-base font-semibold text-ink tabular-nums">
+                <span dir="ltr" className="inline-block font-mono">{stepsPerWorkflow}</span>{' '}
+                {copy.stepsUnit}
               </span>
             </div>
             <input
@@ -420,17 +426,17 @@ export default function PricingCalculator({
               }}
               className="ledger-slider mt-3"
             />
-            <div className="mt-1.5 flex justify-between font-mono text-[11px] text-ink-muted">
-              <span>2 (simple)</span>
-              <span>10 (agent)</span>
-              <span>25 (heavy)</span>
+            <div className="mt-1.5 flex justify-between text-[11px] text-ink-muted tabular-nums">
+              <span>{copy.simple}</span>
+              <span>{copy.agent}</span>
+              <span>{copy.heavy}</span>
             </div>
           </div>
 
           {/* Toggles */}
           <div className="flex flex-col justify-between gap-2.5 md:col-span-4">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-ink-muted">Billing cycle</span>
+              <span className="text-xs font-medium text-ink-muted">{copy.billingCycle}</span>
               <div className="inline-flex rounded-md border border-line bg-slate-50 p-0.5 text-xs">
                 <button
                   type="button"
@@ -444,7 +450,7 @@ export default function PricingCalculator({
                       : 'text-ink-muted hover:text-ink'
                   }`}
                 >
-                  Annual
+                  {copy.annual}
                 </button>
                 <button
                   type="button"
@@ -458,7 +464,7 @@ export default function PricingCalculator({
                       : 'text-ink-muted hover:text-ink'
                   }`}
                 >
-                  Monthly
+                  {copy.monthly}
                 </button>
               </div>
             </div>
@@ -474,8 +480,8 @@ export default function PricingCalculator({
                   }}
                   className="h-4 w-4 rounded border-slate-300 accent-teal-700"
                 />
-                <Sparkles className="h-3.5 w-3.5 text-accent" />
-                Add LLM API token cost
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-accent" />
+                {copy.addLlm}
               </label>
 
               <label
@@ -491,8 +497,8 @@ export default function PricingCalculator({
                   }}
                   className="h-4 w-4 rounded border-slate-300 accent-blue-600"
                 />
-                <Wrench className="h-3.5 w-3.5 text-blue-600" />
-                Include self-hosted ops (+${SELF_HOST_OPS_MONTHLY_USD}/mo)
+                <Wrench className="h-3.5 w-3.5 shrink-0 text-blue-600" />
+                {copy.includeOps}
               </label>
 
               {!isDuelMode && (
@@ -506,8 +512,8 @@ export default function PricingCalculator({
                     }}
                     className="h-4 w-4 rounded border-slate-300 accent-teal-700"
                   />
-                  <Server className="h-3.5 w-3.5 text-ink-muted" />
-                  Open-source / self-hostable
+                  <Server className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
+                  {copy.openSourceOnly}
                 </label>
               )}
             </div>
@@ -519,14 +525,21 @@ export default function PricingCalculator({
           <div className="mt-5 rounded-md border border-amber-200/90 bg-amber-50/50 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-semibold text-ink">
-                <Cpu className="h-4 w-4 text-amber-700" />
-                <span>BYOK LLM API token estimator</span>
+                <Cpu className="h-4 w-4 shrink-0 text-amber-700" />
+                <span>{copy.llmTitle}</span>
               </div>
               <div className="font-mono text-xs font-semibold text-amber-900 tabular-nums">
-                Est. LLM API bill: {formatMoney(llmEstimate.monthlyLlmCost)}/mo
+                {copy.llmEstBill}{' '}
+                <span dir="ltr" className="inline-block">
+                  {formatMoney(llmEstimate.monthlyLlmCost)}/mo
+                </span>
                 {usePromptCaching && llmEstimate.cacheSavings > 0 && (
-                  <span className="ml-2 font-sans font-medium text-savings">
-                    (cache saves {formatMoney(llmEstimate.cacheSavings)}/mo)
+                  <span className="ms-2 font-sans font-medium text-savings">
+                    ({copy.cacheSaves}{' '}
+                    <span dir="ltr" className="inline-block font-mono">
+                      {formatMoney(llmEstimate.cacheSavings)}/mo
+                    </span>
+                    )
                   </span>
                 )}
               </div>
@@ -538,7 +551,7 @@ export default function PricingCalculator({
                   htmlFor="llm-model-select"
                   className="block text-[11px] font-medium text-ink-muted"
                 >
-                  Model provider & tier
+                  {copy.modelProvider}
                 </label>
                 <select
                   id="llm-model-select"
@@ -547,6 +560,7 @@ export default function PricingCalculator({
                     hasUserInteracted.current = true;
                     setLlmModelId(e.target.value);
                   }}
+                  dir="ltr"
                   className="mt-1 w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none"
                 >
                   <optgroup label="Economy (High-Volume)">
@@ -579,10 +593,10 @@ export default function PricingCalculator({
                     htmlFor="ai-calls-slider"
                     className="text-[11px] font-medium text-ink-muted"
                   >
-                    LLM calls per run
+                    {copy.llmCalls}
                   </label>
-                  <span className="font-mono text-xs font-semibold text-ink tabular-nums">
-                    {aiCallsPerRun} {aiCallsPerRun === 1 ? 'call' : 'calls'}
+                  <span dir="ltr" className="font-mono text-xs font-semibold text-ink tabular-nums">
+                    {aiCallsPerRun}x
                   </span>
                 </div>
                 <input
@@ -605,7 +619,7 @@ export default function PricingCalculator({
                   htmlFor="token-profile-select"
                   className="block text-[11px] font-medium text-ink-muted"
                 >
-                  Tokens per LLM call
+                  {copy.tokensPerCall}
                 </label>
                 <select
                   id="token-profile-select"
@@ -614,6 +628,7 @@ export default function PricingCalculator({
                     hasUserInteracted.current = true;
                     setTokenProfileId(e.target.value as TokenProfile['id']);
                   }}
+                  dir="ltr"
                   className="mt-1 w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none"
                 >
                   {TOKEN_PROFILES.map((profile) => (
@@ -635,7 +650,7 @@ export default function PricingCalculator({
                     }}
                     className="h-4 w-4 rounded border-slate-300 accent-amber-600"
                   />
-                  Prompt cache
+                  {copy.promptCache}
                 </label>
               </div>
             </div>
@@ -647,19 +662,22 @@ export default function PricingCalculator({
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-md bg-slate-50 px-3.5 py-2.5 text-xs text-ink-muted">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <span>
-                Lowest total bill:{' '}
+                {copy.lowestTotal}{' '}
                 <strong className="font-semibold text-ink">{cheapest.tool.name}</strong>{' '}
                 (
-                <span className="font-mono font-medium text-savings">
+                <span dir="ltr" className="inline-block font-mono font-medium text-savings">
                   {formatMoney(cheapest.totalMonthlyCost)}/mo
                 </span>
                 )
               </span>
               {annualSpread > 0 && (
                 <span>
-                  Annual spread vs {priciest.tool.shortName}:{' '}
-                  <strong className="font-mono font-semibold text-savings">
-                    save {formatMoney(annualSpread)}/year
+                  {copy.annualSpreadVs} {priciest.tool.shortName}:{' '}
+                  <strong className="font-semibold text-savings">
+                    {copy.savePerYear}{' '}
+                    <span dir="ltr" className="inline-block font-mono">
+                      {formatMoney(annualSpread)}/yr
+                    </span>
                   </strong>
                 </span>
               )}
@@ -667,18 +685,18 @@ export default function PricingCalculator({
                 <span className="inline-flex items-center gap-3 text-[11px]">
                   <span className="inline-flex items-center gap-1">
                     <span className="inline-block h-2.5 w-2.5 rounded-xs bg-slate-700" />
-                    Platform
+                    {copy.platformLegend}
                   </span>
                   {includeSelfHostOps && (
                     <span className="inline-flex items-center gap-1">
                       <span className="inline-block h-2.5 w-2.5 rounded-xs bg-blue-600" />
-                      DevOps ops
+                      {copy.opsLegend}
                     </span>
                   )}
                   {hasAiSteps && (
                     <span className="inline-flex items-center gap-1">
                       <span className="inline-block h-2.5 w-2.5 rounded-xs bg-amber-600" />
-                      LLM API
+                      {copy.llmLegend}
                     </span>
                   )}
                 </span>
@@ -693,12 +711,12 @@ export default function PricingCalculator({
               {copiedLink ? (
                 <>
                   <Check className="h-3.5 w-3.5 text-savings" />
-                  <span>Link copied</span>
+                  <span>{copy.linkCopied}</span>
                 </>
               ) : (
                 <>
                   <Link2 className="h-3.5 w-3.5 text-ink-muted" />
-                  <span>Copy scenario link</span>
+                  <span>{copy.copyLink}</span>
                 </>
               )}
             </button>
@@ -710,14 +728,14 @@ export default function PricingCalculator({
       <div className="divide-y divide-line">
         {/* Table header (desktop) */}
         <div className="hidden grid-cols-12 items-center gap-4 bg-slate-50/70 px-6 py-2.5 text-xs font-medium text-ink-muted md:grid">
-          <div className="col-span-3">Platform & billing unit</div>
+          <div className="col-span-3">{copy.colPlatform}</div>
           <div className="col-span-3">
-            {hasAiSteps ? 'Platform + LLM split' : 'Relative monthly cost'}
+            {hasAiSteps ? copy.colSplit : copy.colCost}
           </div>
-          <div className="col-span-2 text-right">
-            {hasAiSteps ? 'Est. total / mo' : 'Est. monthly'}
+          <div className="col-span-2 text-end">
+            {hasAiSteps ? copy.colTotal : copy.colMonthly}
           </div>
-          <div className="col-span-4 text-right">Details & action</div>
+          <div className="col-span-4 text-end">{copy.colAction}</div>
         </div>
 
         {rankedResults.map((row, index) => {
@@ -775,6 +793,12 @@ export default function PricingCalculator({
             isDuelMode ? 'duel_calc' : 'home_calc'
           );
 
+          const roiTargetHref = `${localizedHref(lang, '/roi-calculator/')}?target=${tool.slug}`;
+          const altHref =
+            tool.slug === 'zapier'
+              ? localizedHref(lang, '/alternatives/zapier/')
+              : `/alternatives/${tool.slug}/`;
+
           return (
             <div
               key={tool.slug}
@@ -787,19 +811,19 @@ export default function PricingCalculator({
                 <div className="md:col-span-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <a
-                      href={`/tools/${tool.slug}`}
+                      href={`/tools/${tool.slug}/`}
                       className="text-sm font-semibold text-ink hover:text-accent"
                     >
                       {tool.name}
                     </a>
                     {isTopPick && (
                       <span className="rounded bg-teal-50 px-1.5 py-0.5 text-[11px] font-medium text-accent">
-                        Lowest cost
+                        {copy.lowestBadge}
                       </span>
                     )}
                     {tool.selfHostable && (
                       <span className="rounded border border-line bg-surface px-1.5 py-0.5 text-[11px] text-ink-muted">
-                        Self-hostable
+                        {copy.selfHostBadge}
                       </span>
                     )}
                     {estimate.isRuntimeEstimate && (
@@ -807,12 +831,14 @@ export default function PricingCalculator({
                         className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[11px] text-amber-800"
                         title="Estimated from typical lightweight webhook duration; AI or headless browser scraping can cost 3x–10x more."
                       >
-                        Est. runtime
+                        {copy.estRuntimeBadge}
                       </span>
                     )}
                   </div>
                   <div className="mt-0.5 text-xs text-ink-muted">
-                    {estimate.tierName} ({tool.billing.unitLabel.toLowerCase()})
+                    <span dir="ltr" className="inline-block">
+                      {estimate.tierName} ({tool.billing.unitLabel.toLowerCase()})
+                    </span>
                   </div>
                 </div>
 
@@ -848,40 +874,52 @@ export default function PricingCalculator({
                   </div>
                   <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] text-ink-muted">
                     {hasAiSteps ? (
-                      <span className="font-mono tabular-nums">
-                        {isLlmBundled
-                          ? 'LLM bundled in credits'
-                          : estimate.selfHostOpsCost > 0
+                      isLlmBundled ? (
+                        <span>{copy.llmBundled}</span>
+                      ) : (
+                        <span dir="ltr" className="font-mono tabular-nums">
+                          {estimate.selfHostOpsCost > 0
                             ? `VPS ${formatMoney(purePlatformCost)} + Ops ${formatMoney(estimate.selfHostOpsCost)} + LLM ${formatMoney(llmMonthlyCost)}`
                             : `Tool ${formatMoney(estimate.monthlyCost)} + LLM ${formatMoney(llmMonthlyCost)}`}
-                      </span>
+                        </span>
+                      )
+                    ) : estimate.isSelfHostedInfraOnly ? (
+                      estimate.selfHostOpsCost > 0 ? (
+                        <span dir="ltr" className="inline-block font-mono tabular-nums">
+                          {`VPS ${formatMoney(purePlatformCost)} + Ops ${formatMoney(estimate.selfHostOpsCost)}`}
+                        </span>
+                      ) : (
+                        <span>{copy.vpsOnlyExclOps}</span>
+                      )
                     ) : (
-                      <span className="font-mono tabular-nums">
-                        {estimate.isSelfHostedInfraOnly
-                          ? estimate.selfHostOpsCost > 0
-                            ? `VPS ${formatMoney(purePlatformCost)} + Ops ${formatMoney(estimate.selfHostOpsCost)}`
-                            : 'VPS only (excl. DevOps ops)'
-                          : `${estimate.billableUnits.toLocaleString()} ${estimate.unitLabel.toLowerCase()}`}
+                      <span dir="ltr" className="inline-block font-mono tabular-nums">
+                        {`${estimate.billableUnits.toLocaleString()} ${estimate.unitLabel.toLowerCase()}`}
                       </span>
                     )}
                     {savingsVsZapier > 10 && !isDuelMode && (
                       <span className="font-medium text-savings tabular-nums">
-                        Save {formatMoney(savingsVsZapier)}/mo
+                        {copy.savePerMo}{' '}
+                        <span dir="ltr" className="inline-block font-mono">
+                          {formatMoney(savingsVsZapier)}/mo
+                        </span>
                       </span>
                     )}
                   </div>
                 </div>
 
                 {/* Col 3: Monthly price */}
-                <div className="flex items-baseline justify-between md:col-span-2 md:block md:text-right">
-                  <span className="text-xs text-ink-muted md:hidden">Estimated monthly</span>
+                <div className="flex items-baseline justify-between md:col-span-2 md:block md:text-end">
+                  <span className="text-xs text-ink-muted md:hidden">{copy.colMonthly}</span>
                   <div>
-                    <div className="font-mono text-lg font-semibold text-ink tabular-nums">
+                    <div dir="ltr" className="inline-block font-mono text-lg font-semibold text-ink tabular-nums">
                       {formatMoney(totalMonthlyCost)}
                       <span className="text-xs font-normal text-ink-muted">/mo</span>
                     </div>
-                    <div className="font-mono text-[11px] text-ink-muted tabular-nums">
-                      {formatMoney(effectiveTotalPer1k)} / 1k runs
+                    <div className="text-[11px] text-ink-muted tabular-nums">
+                      <span dir="ltr" className="inline-block font-mono">
+                        {formatMoney(effectiveTotalPer1k)}
+                      </span>{' '}
+                      {copy.per1kRuns}
                     </div>
                   </div>
                 </div>
@@ -896,7 +934,7 @@ export default function PricingCalculator({
                     aria-expanded={isExpanded}
                     className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:border-slate-300 hover:text-ink"
                   >
-                    Inspect math
+                    {copy.inspectMath}
                     {isExpanded ? (
                       <ChevronUp className="h-3.5 w-3.5" />
                     ) : (
@@ -933,9 +971,13 @@ export default function PricingCalculator({
                   <div className="grid gap-4 md:grid-cols-12">
                     <div className="md:col-span-7">
                       <div className="text-xs font-semibold text-ink">
-                        Platform billing math ({formatMoney(estimate.monthlyCost)}/mo)
+                        {copy.platformMath} (
+                        <span dir="ltr" className="inline-block font-mono">
+                          {formatMoney(estimate.monthlyCost)}/mo
+                        </span>
+                        )
                       </div>
-                      <p className="mt-1 font-mono text-xs text-ink">
+                      <p dir="ltr" className="mt-1 font-mono text-xs text-ink">
                         {estimate.formulaSummary}
                       </p>
 
@@ -943,10 +985,10 @@ export default function PricingCalculator({
                         <div className="mt-3 rounded border border-amber-200/80 bg-amber-50/60 px-3 py-2">
                           <div className="text-xs font-semibold text-ink">
                             {isLlmBundled
-                              ? 'LLM API cost: bundled inside managed agent credits'
-                              : `LLM API token math (${formatMoney(llmMonthlyCost)}/mo)`}
+                              ? copy.llmBundled
+                              : `${copy.llmLegend} (${formatMoney(llmMonthlyCost)}/mo)`}
                           </div>
-                          <p className="mt-0.5 font-mono text-[11px] text-ink-muted">
+                          <p dir="ltr" className="mt-0.5 font-mono text-[11px] text-ink-muted">
                             {isLlmBundled
                               ? `${tool.name} does not expose BYOK API billing; model inference is metered inside its credit pool.`
                               : `${llmEstimate.formulaSummary} -> In ${formatMoney(llmEstimate.inputCost)} + Out ${formatMoney(llmEstimate.outputCost)}`}
@@ -959,45 +1001,44 @@ export default function PricingCalculator({
                       </p>
                       {estimate.tierNote && (
                         <p className="mt-2 text-xs font-medium text-accent">
-                          Plan note: {estimate.tierNote}
+                          {estimate.tierNote}
                         </p>
                       )}
                       {estimate.hasOverage && (
                         <p className="mt-1.5 text-xs text-ink-muted">
-                          Includes approx.{' '}
-                          <span className="font-mono font-medium text-ink">
+                          Overage:{' '}
+                          <span dir="ltr" className="inline-block font-mono font-medium text-ink">
                             {formatMoney(estimate.overageCost)}/mo
-                          </span>{' '}
-                          in overage/compute scaling above base allowance.
+                          </span>
                         </p>
                       )}
                     </div>
 
-                    <div className="md:col-span-5 md:border-l md:border-line md:pl-5">
+                    <div className="md:col-span-5 md:border-s md:border-line md:ps-5">
                       <div className="text-xs font-semibold text-ink">
-                        Watch out for
+                        {copy.watchOut}
                       </div>
                       <p className="mt-1 text-xs leading-relaxed text-ink-muted">
                         {tool.hiddenCatch}
                       </p>
                       <div className="mt-3 flex flex-wrap gap-3 text-xs">
                         <a
-                          href={`/tools/${tool.slug}`}
+                          href={`/tools/${tool.slug}/`}
                           className="font-medium text-accent hover:underline"
                         >
-                          Full {tool.shortName} review
+                          {tool.shortName}
                         </a>
                         <a
-                          href={`/alternatives/${tool.slug}`}
+                          href={altHref}
                           className="font-medium text-ink-muted hover:text-ink hover:underline"
                         >
                           {tool.shortName} alternatives
                         </a>
                         <a
-                          href={`/roi-calculator?target=${tool.slug}`}
+                          href={roiTargetHref}
                           className="font-medium text-ink-muted hover:text-ink hover:underline"
                         >
-                          Migration ROI brief
+                          ROI brief
                         </a>
                       </div>
                     </div>
@@ -1019,7 +1060,7 @@ export default function PricingCalculator({
             className="inline-flex items-center gap-1.5 font-medium text-ink hover:text-accent"
           >
             <Info className="h-3.5 w-3.5 text-accent" />
-            <span>Calculation assumptions & caveats</span>
+            <span>{copy.assumptionsBtn}</span>
             {showAssumptions ? (
               <ChevronUp className="h-3.5 w-3.5" />
             ) : (
@@ -1028,27 +1069,18 @@ export default function PricingCalculator({
           </button>
 
           <a
-            href="/roi-calculator"
+            href={localizedHref(lang, '/roi-calculator/')}
             className="font-medium text-accent hover:underline"
           >
-            Build a CFO Migration ROI Brief
+            {copy.buildRoiLink}
           </a>
         </div>
 
         {showAssumptions && (
           <ul className="mt-3 grid gap-2 border-t border-line pt-3 text-xs leading-relaxed text-ink-muted md:grid-cols-2">
-            <li>
-              <strong className="font-medium text-ink">Self-hosted TCO:</strong> Base VPS rows ($6–$28/mo) exclude setup, Docker upgrades, SSL, backups, and uptime monitoring. Enable <em>Include self-hosted ops</em> above to factor ~2 hrs/mo ($120/mo).
-            </li>
-            <li>
-              <strong className="font-medium text-ink">CPU-second variance (Latenode):</strong> Assumes lightweight ~2.5s–3.5s webhook/API runs (Free caps at 5 flows &amp; 1 worker). Headless browser scraping or slow AI waits can multiply runtime cost 3x–10x.
-            </li>
-            <li>
-              <strong className="font-medium text-ink">Webhooks vs polling:</strong> Calculations assume instant webhook triggers. Frequent 1-minute polling triggers burn extra Make credits even when no records change.
-            </li>
-            <li>
-              <strong className="font-medium text-ink">Verify final quotes:</strong> SaaS tiers and overage policies shift often. Always confirm current pricing on the vendor's official pricing page before migrating.
-            </li>
+            {copy.assumptions.map((item, idx) => (
+              <li key={idx}>{item}</li>
+            ))}
           </ul>
         )}
       </div>

@@ -180,6 +180,10 @@ export function getComparisonsForTool(toolSlug: string): ComparisonRecord[] {
   );
 }
 
+export function getComparisonBySlug(slug: string): ComparisonRecord | undefined {
+  return getAllComparisons().find((c) => c.slug === slug);
+}
+
 export function getRankedAlternatives(targetTool: Tool): Array<{
   tool: Tool;
   agencyEstimate: CostEstimate;

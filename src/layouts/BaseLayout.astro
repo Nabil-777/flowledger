@@ -4,11 +4,22 @@ import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
 import { SITE } from '../config/site';
 import { DATA_UPDATED_AT } from '../lib/data';
+import {
+  ALL_LOCALES,
+  LOCALE_META,
+  LOCALIZED_BASE_PATHS,
+  getUiCopy,
+  localizedHref,
+  normalizeTrailingSlash,
+  stripLocalePrefix,
+  type Locale,
+} from '../lib/i18n';
 
 interface Props {
   title: string;
   description?: string;
   canonicalPath?: string;
+  lang?: Locale;
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
@@ -16,24 +27,44 @@ const {
   title,
   description = SITE.description,
   canonicalPath = Astro.url.pathname,
+  lang: propLang,
   jsonLd,
 } = Astro.props;
 
-const canonicalUrl = new URL(canonicalPath, SITE.url).toString();
+const { lang: inferredLang, basePath } = stripLocalePrefix(Astro.url.pathname);
+const lang: Locale = propLang ?? inferredLang;
+const localeMeta = LOCALE_META[lang];
+const ui = getUiCopy(lang);
+const hasLocalizedMirrors = LOCALIZED_BASE_PATHS.has(basePath);
+
+const canonicalUrl = new URL(normalizeTrailingSlash(canonicalPath), SITE.url).toString();
 const ogImageUrl = new URL(SITE.ogImage, SITE.url).toString();
 const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
-const currentPath = Astro.url.pathname;
+const currentPath = normalizeTrailingSlash(Astro.url.pathname);
 
 const pathSegments = currentPath.split('/').filter(Boolean);
-const breadcrumbItems = [
-  { '@type': 'ListItem', position: 1, name: SITE.name, item: `${SITE.url}/` },
-  ...pathSegments.map((seg, idx) => ({
-    '@type': 'ListItem',
-    position: idx + 2,
-    name: seg.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
-    item: new URL(`/${pathSegments.slice(0, idx + 1).join('/')}/`, SITE.url).toString(),
-  })),
-];
+const breadcrumbItems =
+  lang !== 'en'
+    ? basePath === '/'
+      ? [{ '@type': 'ListItem', position: 1, name: SITE.name, item: canonicalUrl }]
+      : [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: SITE.name,
+            item: new URL(localizedHref(lang, '/'), SITE.url).toString(),
+          },
+          { '@type': 'ListItem', position: 2, name: title, item: canonicalUrl },
+        ]
+    : [
+        { '@type': 'ListItem', position: 1, name: SITE.name, item: `${SITE.url}/` },
+        ...pathSegments.map((seg, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 2,
+          name: seg.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+          item: new URL(`/${pathSegments.slice(0, idx + 1).join('/')}/`, SITE.url).toString(),
+        })),
+      ];
 
 const baseGraph: Array<Record<string, unknown>> = [
   {
@@ -61,6 +92,7 @@ const baseGraph: Array<Record<string, unknown>> = [
     '@id': `${SITE.url}/#website`,
     name: SITE.name,
     url: `${SITE.url}/`,
+    inLanguage: lang,
     publisher: { '@id': `${SITE.url}/#organization` },
   },
 ];
@@ -82,17 +114,27 @@ const combinedJsonLd = {
 };
 
 const navLinks = [
-  { href: '/', label: 'Calculator' },
-  { href: '/roi-calculator', label: 'ROI brief' },
-  { href: '/compare', label: 'Comparisons' },
-  { href: '/alternatives', label: 'Alternatives' },
-  { href: '/tools', label: 'Platforms' },
-  { href: '/updates', label: 'Radar' },
+  { href: localizedHref(lang, '/'), label: ui.nav.calculator, exact: true },
+  { href: localizedHref(lang, '/roi-calculator/'), label: ui.nav.roi, exact: false },
+  {
+    href: lang === 'en' ? '/compare/' : localizedHref(lang, '/compare/zapier-vs-make/'),
+    label: ui.nav.comparisons,
+    exact: false,
+  },
+  {
+    href: lang === 'en' ? '/alternatives/' : localizedHref(lang, '/alternatives/zapier/'),
+    label: ui.nav.alternatives,
+    exact: false,
+  },
+  { href: '/tools/', label: ui.nav.platforms, exact: false },
+  { href: '/updates/', label: ui.nav.radar, exact: false },
 ];
+
+const topCompareHref = localizedHref(lang, '/compare/zapier-vs-make/');
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang} dir={localeMeta.dir}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -101,7 +143,25 @@ const navLinks = [
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
 
+    {hasLocalizedMirrors && (
+      <>
+        {ALL_LOCALES.map((loc) => (
+          <link
+            rel="alternate"
+            hreflang={loc}
+            href={new URL(localizedHref(loc, basePath), SITE.url).toString()}
+          />
+        ))}
+        <link
+          rel="alternate"
+          hreflang="x-default"
+          href={new URL(localizedHref('en', basePath), SITE.url).toString()}
+        />
+      </>
+    )}
+
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content={localeMeta.ogLocale} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
@@ -164,6 +224,12 @@ const navLinks = [
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    {lang === 'ar' && (
+      <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    )}
 
     <script
       type="application/ld+json"
@@ -172,8 +238,8 @@ const navLinks = [
   </head>
   <body class="bg-canvas text-ink antialiased selection:bg-teal-100 selection:text-teal-950">
     <header class="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur-sm">
-      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-        <a href="/" class="flex items-center gap-2.5 text-ink no-underline">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+        <a href={localizedHref(lang, '/')} class="flex shrink-0 items-center gap-2.5 text-ink no-underline">
           <svg
             width="24"
             height="24"
@@ -190,17 +256,18 @@ const navLinks = [
           <span class="text-base font-semibold tracking-tight">{SITE.name}</span>
         </a>
 
-        <nav aria-label="Primary" class="hidden items-center gap-1 md:flex">
+        <nav aria-label="Primary" class="hidden items-center gap-0.5 lg:flex">
           {navLinks.map((link) => {
-            const active =
-              link.href === '/'
-                ? currentPath === '/'
-                : currentPath.startsWith(link.href);
+            const normLink = normalizeTrailingSlash(link.href);
+            const active = link.exact
+              ? currentPath === normLink
+              : currentPath === normLink ||
+                (normLink !== '/' && currentPath.startsWith(normLink));
             return (
               <a
                 href={link.href}
                 class:list={[
-                  'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+                  'whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors',
                   active
                     ? 'bg-slate-100 text-ink'
                     : 'text-ink-muted hover:bg-slate-50 hover:text-ink',
@@ -212,34 +279,62 @@ const navLinks = [
           })}
         </nav>
 
-        <div class="flex items-center gap-3">
-          <span class="hidden text-xs text-ink-muted lg:inline">
-            Pricing verified <time datetime={DATA_UPDATED_AT} class="font-mono">{DATA_UPDATED_AT}</time>
-          </span>
-          <a
-            href="/compare/zapier-vs-make"
-            class="rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover sm:text-sm"
+        <div class="flex shrink-0 items-center gap-2.5">
+          {/* Compact Language Switcher */}
+          <nav
+            aria-label="Language"
+            dir="ltr"
+            class="inline-flex items-center rounded-md border border-line bg-slate-50 p-0.5 font-mono text-[11px]"
           >
-            Compare top tools
+            {ALL_LOCALES.map((loc) => {
+              const meta = LOCALE_META[loc];
+              const isCurrent = loc === lang;
+              const targetHref = isCurrent ? currentPath : localizedHref(loc, basePath);
+              return (
+                <a
+                  href={targetHref}
+                  hreflang={loc}
+                  lang={loc}
+                  title={meta.nativeName}
+                  aria-current={isCurrent ? 'page' : undefined}
+                  class:list={[
+                    'rounded px-1.5 py-0.5 transition-colors',
+                    isCurrent
+                      ? 'bg-surface font-semibold text-ink shadow-xs'
+                      : 'text-ink-muted hover:text-ink',
+                  ]}
+                >
+                  {meta.shortLabel}
+                </a>
+              );
+            })}
+          </nav>
+
+          <a
+            href={topCompareHref}
+            class="hidden whitespace-nowrap rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover sm:inline-flex sm:text-sm"
+          >
+            {ui.nav.compareTop}
           </a>
         </div>
       </div>
 
-      {/* Mobile horizontal nav */}
+      {/* Mobile / tablet horizontal nav */}
       <nav
         aria-label="Mobile navigation"
-        class="no-scrollbar flex gap-1 overflow-x-auto border-t border-line px-4 py-2 md:hidden"
+        class="no-scrollbar flex gap-1 overflow-x-auto border-t border-line px-4 py-2 lg:hidden"
       >
         {navLinks.map((link) => {
-          const active =
-            link.href === '/'
-              ? currentPath === '/'
-              : currentPath.startsWith(link.href);
+          const normLink = normalizeTrailingSlash(link.href);
+          const active = link.exact
+            ? currentPath === normLink
+            : currentPath === normLink ||
+              (normLink !== '/' && currentPath.startsWith(normLink));
           return (
             <a
               href={link.href}
               class:list={[
-                'shrink-0 rounded px-2.5 py-1 text-xs font-medium',
+                'shrink-0 whitespace-nowrap rounded px-2.5 py-1 text-xs font-medium',
                 active ? 'bg-slate-100 text-ink' : 'text-ink-muted',
               ]}
             >
@@ -263,45 +358,62 @@ const navLinks = [
               <span class="text-xs text-ink-muted">Workflow pricing ledger</span>
             </div>
             <p class="mt-3 max-w-md text-xs leading-relaxed text-ink-muted">
-              {SITE.disclosureFull}
+              {lang === 'en' ? SITE.disclosureFull : ui.disclosure.short}
             </p>
             <p class="mt-3 text-xs text-ink-muted">
               Vendor pricing tiers and credit rules change frequently. Always confirm final billing details on the vendor's official pricing page before committing.
             </p>
+            <div class="mt-4 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+              {ALL_LOCALES.map((loc) => (
+                <a
+                  href={localizedHref(loc, '/')}
+                  hreflang={loc}
+                  lang={loc}
+                  class:list={[
+                    'rounded border px-2 py-0.5 transition-colors',
+                    loc === lang
+                      ? 'border-accent bg-accent-soft font-medium text-accent'
+                      : 'border-line hover:text-ink',
+                  ]}
+                >
+                  {LOCALE_META[loc].nativeName}
+                </a>
+              ))}
+            </div>
           </div>
 
           <div class="md:col-span-2">
-            <h3 class="text-xs font-semibold text-ink">Top comparisons</h3>
+            <h3 class="text-xs font-semibold text-ink">{ui.nav.comparisons}</h3>
             <ul class="mt-3 space-y-2 text-xs text-ink-muted">
-              <li><a href="/compare/zapier-vs-make" class="hover:text-ink">Zapier vs Make</a></li>
-              <li><a href="/compare/zapier-vs-n8n-cloud" class="hover:text-ink">Zapier vs n8n Cloud</a></li>
-              <li><a href="/compare/make-vs-n8n-cloud" class="hover:text-ink">Make vs n8n Cloud</a></li>
-              <li><a href="/compare/n8n-cloud-vs-n8n-self-hosted" class="hover:text-ink">n8n Cloud vs Self-Hosted</a></li>
-              <li><a href="/compare/zapier-vs-activepieces" class="hover:text-ink">Zapier vs Activepieces</a></li>
+              <li><a href={localizedHref(lang, '/compare/zapier-vs-make/')} class="hover:text-ink">Zapier vs Make</a></li>
+              <li><a href={localizedHref(lang, '/compare/zapier-vs-n8n-cloud/')} class="hover:text-ink">Zapier vs n8n Cloud</a></li>
+              <li><a href="/compare/make-vs-n8n-cloud/" class="hover:text-ink">Make vs n8n Cloud</a></li>
+              <li><a href="/compare/n8n-cloud-vs-n8n-self-hosted/" class="hover:text-ink">n8n Cloud vs Self-Hosted</a></li>
+              <li><a href="/compare/zapier-vs-activepieces/" class="hover:text-ink">Zapier vs Activepieces</a></li>
             </ul>
           </div>
 
           <div class="md:col-span-2">
-            <h3 class="text-xs font-semibold text-ink">Alternatives & guides</h3>
+            <h3 class="text-xs font-semibold text-ink">{ui.nav.alternatives}</h3>
             <ul class="mt-3 space-y-2 text-xs text-ink-muted">
-              <li><a href="/alternatives/zapier" class="hover:text-ink">Zapier alternatives</a></li>
-              <li><a href="/alternatives/make" class="hover:text-ink">Make alternatives</a></li>
-              <li><a href="/alternatives/n8n-cloud" class="hover:text-ink">n8n alternatives</a></li>
-              <li><a href="/alternatives/relay-app" class="hover:text-ink">Relay.app shutdown guide</a></li>
-              <li><a href="/cost" class="hover:text-ink">Exact volume cost guides</a></li>
-              <li><a href="/roi-calculator" class="hover:text-ink">Zapier CFO ROI brief</a></li>
+              <li><a href={localizedHref(lang, '/alternatives/zapier/')} class="hover:text-ink">Zapier alternatives</a></li>
+              <li><a href="/alternatives/make/" class="hover:text-ink">Make alternatives</a></li>
+              <li><a href="/alternatives/n8n-cloud/" class="hover:text-ink">n8n alternatives</a></li>
+              <li><a href="/alternatives/relay-app/" class="hover:text-ink">Relay.app shutdown guide</a></li>
+              <li><a href="/cost/" class="hover:text-ink">Exact volume cost guides</a></li>
+              <li><a href={localizedHref(lang, '/roi-calculator/')} class="hover:text-ink">Zapier CFO ROI brief</a></li>
             </ul>
           </div>
 
           <div class="md:col-span-3">
             <h3 class="text-xs font-semibold text-ink">Ledger & governance</h3>
             <ul class="mt-3 space-y-2 text-xs text-ink-muted">
-              <li><a href="/tools" class="hover:text-ink">All 12 tracked platforms</a></li>
-              <li><a href="/updates" class="hover:text-ink">Automated release radar</a></li>
-              <li><a href="/methodology" class="hover:text-ink">Billing math methodology</a></li>
-              <li><a href="/about" class="hover:text-ink">About {SITE.name}</a></li>
-              <li><a href="/contact" class="hover:text-ink">Contact & corrections</a></li>
-              <li><a href="/privacy" class="hover:text-ink">Privacy & affiliate disclosure</a></li>
+              <li><a href="/tools/" class="hover:text-ink">All 12 tracked platforms</a></li>
+              <li><a href="/updates/" class="hover:text-ink">Automated release radar</a></li>
+              <li><a href="/methodology/" class="hover:text-ink">Billing math methodology</a></li>
+              <li><a href="/about/" class="hover:text-ink">About {SITE.name}</a></li>
+              <li><a href="/contact/" class="hover:text-ink">Contact & corrections</a></li>
+              <li><a href="/privacy/" class="hover:text-ink">Privacy & affiliate disclosure</a></li>
               <li><a href="/llms.txt" class="hover:text-ink">llms.txt (AI index)</a></li>
               <li><a href="/sitemap-index.xml" class="hover:text-ink">XML Sitemap</a></li>
             </ul>
@@ -310,7 +422,10 @@ const navLinks = [
 
         <div class="mt-8 flex flex-col justify-between gap-2 border-t border-line pt-6 text-xs text-ink-muted sm:flex-row">
           <span>© {new Date().getFullYear()} {SITE.name}. Independent automation pricing benchmarks.</span>
-          <span>Data refreshed <time datetime={DATA_UPDATED_AT} class="font-mono">{DATA_UPDATED_AT}</time></span>
+          <span>
+            {ui.nav.pricingVerified}{' '}
+            <time datetime={DATA_UPDATED_AT} class="font-mono" dir="ltr">{DATA_UPDATED_AT}</time>
+          </span>
         </div>
       </div>
     </footer>

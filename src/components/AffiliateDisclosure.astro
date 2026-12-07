@@ -1,11 +1,13 @@
 ---
-import { SITE } from '../config/site';
+import { getUiCopy, type Locale } from '../lib/i18n';
 
 interface Props {
   compact?: boolean;
+  lang?: Locale;
 }
 
-const { compact = false } = Astro.props;
+const { compact = false, lang = 'en' } = Astro.props;
+const copy = getUiCopy(lang).disclosure;
 ---
 
 <aside
@@ -15,9 +17,9 @@ const { compact = false } = Astro.props;
     compact ? 'px-3 py-2' : 'px-4 py-2.5',
   ]}
 >
-  <span class="font-medium text-ink">Disclosure:</span>{' '}
-  {SITE.disclosureShort}{' '}
+  <span class="font-medium text-ink">{copy.label}</span>{' '}
+  {copy.short}{' '}
   <a href="/methodology" class="underline decoration-slate-300 underline-offset-2 hover:text-ink">
-    How we calculate costs
+    {copy.howWeCalc}
   </a>
 </aside>

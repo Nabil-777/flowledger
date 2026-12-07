@@ -8,14 +8,22 @@ import {
   type MigrationRoiInput,
 } from '../lib/roi-engine';
 import { buildOutboundUrl, trackOutboundClick } from '../config/site';
+import { getUiCopy, type Locale } from '../lib/i18n';
 
 interface MigrationRoiCalculatorProps {
   tools: Tool[];
+  lang?: Locale;
 }
 
 const BILL_PRESETS = [89, 189, 289, 508, 999];
 
-export default function MigrationRoiCalculator({ tools }: MigrationRoiCalculatorProps) {
+export default function MigrationRoiCalculator({
+  tools,
+  lang = 'en',
+}: MigrationRoiCalculatorProps) {
+  const ui = getUiCopy(lang);
+  const copy = ui.roi;
+  const calcCopy = ui.calc;
   const [currentMonthlyBill, setCurrentMonthlyBill] = useState<number>(289);
   const [runsPerMonth, setRunsPerMonth] = useState<number>(8000);
   const [stepsPerWorkflow, setStepsPerWorkflow] = useState<number>(6);
@@ -181,10 +189,10 @@ export default function MigrationRoiCalculator({ tools }: MigrationRoiCalculator
         {/* Left: Current Spend & Migration Effort Inputs */}
         <div className="no-print rounded-lg border border-line bg-surface p-5 sm:p-6 lg:col-span-5">
           <h2 className="text-base font-semibold text-ink">
-            1. Your current Zapier bill & migration scope
+            {copy.step1Title}
           </h2>
           <p className="mt-1 text-xs text-ink-muted">
-            Enter your latest invoice and engineering effort to compute real net ROI after migration labor.
+            {copy.step1Subtitle}
           </p>
 
           <div className="mt-5 space-y-5">
@@ -192,9 +200,9 @@ export default function MigrationRoiCalculator({ tools }: MigrationRoiCalculator
             <div>
               <div className="flex items-baseline justify-between">
                 <label htmlFor="roi-bill" className="text-xs font-medium text-ink">
-                  Current monthly Zapier invoice (USD)
+                  {copy.currentBill}
                 </label>
-                <span className="font-mono text-base font-semibold text-alert tabular-nums">
+                <span dir="ltr" className="font-mono text-base font-semibold text-alert tabular-nums">
                   {formatMoney(currentMonthlyBill)}/mo
                 </span>
               </div>
@@ -205,6 +213,7 @@ export default function MigrationRoiCalculator({ tools }: MigrationRoiCalculator
                   min={19}
                   max={10000}
                   step={10}
+                  dir="ltr"
                   value={currentMonthlyBill}
                   onChange={(e) => {
                     hasInteracted.current = true;
@@ -212,7 +221,7 @@ export default function MigrationRoiCalculator({ tools }: MigrationRoiCalculator
                   }}
                   className="w-28 rounded-md border border-line bg-canvas px-2.5 py-1.5 font-mono text-sm font-semibold text-ink focus:border-accent focus:bg-surface focus:outline-none"
                 />
-                <div className="flex flex-wrap gap-1">
+                <div dir="ltr" className="flex flex-wrap gap-1">
                   {BILL_PRESETS.map((preset) => (
                     <button
                       key={preset}
@@ -244,7 +253,7 @@ export default function MigrationRoiCalculator({ tools }: MigrationRoiCalculator
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label htmlFor="roi-runs" className="block text-xs font-medium text-ink">
-                  Monthly runs
+                  {copy.monthlyRuns}
                 </label>
                 <input
                   id="roi-runs"
@@ -252,6 +261,7 @@ export default function MigrationRoiCalculator({ tools }: MigrationRoiCalculator
                   min={500}
                   max={250000}
                   step={500}
+                  dir="ltr"
                   value={runsPerMonth}
                   onChange={(e) => {
                     hasInteracted.current = true;
@@ -263,13 +273,14 @@ export default function MigrationRoiCalculator({ tools }: MigrationRoiCalculator
 
               <div>
                 <label htmlFor="roi-steps" className="block text-xs font-medium text-ink">
-                  Avg steps / workflow
+                  {copy.avgSteps}
                 </label>
                 <input
                   id="roi-steps"
                   type="number"
                   min={2}
                   max={25}
+                  dir="ltr"
                   value={stepsPerWorkflow}
                   onChange={(e) => {
                     hasInteracted.current = true;
@@ -286,10 +297,10 @@ export default function MigrationRoiCalculator({ tools }: MigrationRoiCalculator
             <div>
               <div className="flex items-baseline justify-between">
                 <label htmlFor="roi-flows" className="text-xs font-medium text-ink">
-                  Active workflows to rebuild
+                  {copy.workflowsCount}
                 </label>
-                <span className="font-mono text-sm font-semibold text-ink tabular-nums">
-                  {workflowsToMigrate} workflows
+                <span dir="ltr" className="font-mono text-sm font-semibold text-ink tabular-nums">
+                  {workflowsToMigrate}
                 </span>
               </div>
               <input
@@ -310,10 +321,11 @@ export default function MigrationRoiCalculator({ tools }: MigrationRoiCalculator
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label htmlFor="roi-hrs" className="block text-xs font-medium text-ink">
-                  Hours / workflow
+                  {copy.hoursPerFlow}
                 </label>
                 <select
                   id="roi-hrs"
+                  dir="ltr"
                   value={hoursPerWorkflow}
                   onChange={(e) => {
                     hasInteracted.current = true;
@@ -321,16 +333,16 @@ export default function MigrationRoiCalculator({ tools }: MigrationRoiCalculator
                   }}
                   className="mt-1.5 w-full rounded-md border border-line bg-canvas px-2.5 py-1.5 text-xs font-medium text-ink focus:border-accent focus:bg-surface focus:outline-none"
                 >
-                  <option value={0.5}>0.5 hr (simple Zaps)</option>
-                  <option value={1}>1.0 hr (standard)</option>
-                  <option value={2}>2.0 hrs (branching / API)</option>
-                  <option value={3}>3.0 hrs (complex agents)</option>
+                  <option value={0.5}>0.5 hr</option>
+                  <option value={1}>1.0 hr</option>
+                  <option value={2}>2.0 hrs</option>
+                  <option value={3}>3.0 hrs</option>
                 </select>
               </div>
 
               <div>
                 <label htmlFor="roi-rate" className="block text-xs font-medium text-ink">
-                  Team hourly rate ($)
+                  {copy.hourlyRate}
                 </label>
                 <input
                   id="roi-rate"
@@ -338,6 +350,7 @@ export default function MigrationRoiCalculator({ tools }: MigrationRoiCalculator
                   min={0}
                   max={400}
                   step={5}
+                  dir="ltr"
                   value={hourlyRateUsd}
                   onChange={(e) => {
                     hasInteracted.current = true;
@@ -350,7 +363,7 @@ export default function MigrationRoiCalculator({ tools }: MigrationRoiCalculator
 
             {/* Target billing cycle */}
             <div className="flex items-center justify-between border-t border-line pt-4">
-              <span className="text-xs font-medium text-ink-muted">Target plan billing</span>
+              <span className="text-xs font-medium text-ink-muted">{copy.targetBilling}</span>
               <div className="inline-flex rounded-md border border-line bg-slate-50 p-0.5 text-xs">
                 <button
                   type="button"
@@ -359,7 +372,7 @@ export default function MigrationRoiCalculator({ tools }: MigrationRoiCalculator
                     billingCycle === 'annual' ? 'bg-surface text-ink shadow-xs' : 'text-ink-muted'
                   }`}
                 >
-                  Annual
+                  {calcCopy.annual}
                 </button>
                 <button
                   type="button"
@@ -368,7 +381,7 @@ export default function MigrationRoiCalculator({ tools }: MigrationRoiCalculator
                     billingCycle === 'monthly' ? 'bg-surface text-ink shadow-xs' : 'text-ink-muted'
                   }`}
                 >
-                  Monthly
+                  {calcCopy.monthly}
                 </button>
               </div>
             </div>
@@ -382,10 +395,10 @@ export default function MigrationRoiCalculator({ tools }: MigrationRoiCalculator
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="text-xs font-medium text-accent">
-                  Selected migration target
+                  {copy.selectedTarget}
                 </div>
-                <h2 className="mt-0.5 text-xl font-bold text-ink">
-                  Zapier to {activeResult.tool.name}
+                <h2 dir="ltr" className="mt-0.5 inline-block text-xl font-bold text-ink">
+                  Zapier → {activeResult.tool.name}
                 </h2>
               </div>
 
@@ -407,57 +420,59 @@ export default function MigrationRoiCalculator({ tools }: MigrationRoiCalculator
 
             <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div className="rounded-md border border-line bg-slate-50/70 p-3.5">
-                <div className="text-xs text-ink-muted">Annual savings</div>
+                <div className="text-xs text-ink-muted">{copy.annualSavings}</div>
                 <div
-                  className={`mt-1 font-mono text-xl font-bold tabular-nums ${
+                  dir="ltr"
+                  className={`mt-1 inline-block font-mono text-xl font-bold tabular-nums ${
                     activeResult.annualSavings > 0 ? 'text-savings' : 'text-alert'
                   }`}
                 >
                   {activeResult.annualSavings >= 0 ? '' : '-'}
                   {formatMoney(Math.abs(activeResult.annualSavings))}
                 </div>
-                <div className="mt-0.5 text-[11px] text-ink-muted">
-                  {activeResult.savingsPct}% off current spend
+                <div dir="ltr" className="mt-0.5 text-[11px] text-ink-muted">
+                  -{activeResult.savingsPct}%
                 </div>
               </div>
 
               <div className="rounded-md border border-line bg-slate-50/70 p-3.5">
-                <div className="text-xs text-ink-muted">Break-even payback</div>
-                <div className="mt-1 font-mono text-xl font-bold text-ink tabular-nums">
+                <div className="text-xs text-ink-muted">{copy.breakEven}</div>
+                <div dir="ltr" className="mt-1 inline-block font-mono text-xl font-bold text-ink tabular-nums">
                   {activeResult.paybackDays !== null
-                    ? `${activeResult.paybackDays} days`
+                    ? `${activeResult.paybackDays}d`
                     : 'N/A'}
                 </div>
-                <div className="mt-0.5 text-[11px] text-ink-muted">
+                <div dir="ltr" className="mt-0.5 text-[11px] text-ink-muted">
                   {activeResult.paybackDays !== null
-                    ? `~${(activeResult.paybackDays / 30).toFixed(1)} months`
-                    : 'Target costs more'}
+                    ? `~${(activeResult.paybackDays / 30).toFixed(1)} mo`
+                    : '—'}
                 </div>
               </div>
 
               <div className="rounded-md border border-line bg-slate-50/70 p-3.5">
-                <div className="text-xs text-ink-muted">Migration labor</div>
-                <div className="mt-1 font-mono text-xl font-bold text-ink tabular-nums">
+                <div className="text-xs text-ink-muted">{copy.migrationLabor}</div>
+                <div dir="ltr" className="mt-1 inline-block font-mono text-xl font-bold text-ink tabular-nums">
                   {formatMoney(activeResult.oneTimeMigrationCost)}
                 </div>
-                <div className="mt-0.5 text-[11px] text-ink-muted">
-                  {activeResult.totalMigrationHours} hrs one-time
+                <div dir="ltr" className="mt-0.5 text-[11px] text-ink-muted">
+                  {activeResult.totalMigrationHours} hrs
                 </div>
               </div>
 
               <div className="rounded-md border border-line bg-slate-50/70 p-3.5">
-                <div className="text-xs text-ink-muted">Year-1 net ROI</div>
+                <div className="text-xs text-ink-muted">{copy.yearOneRoi}</div>
                 <div
-                  className={`mt-1 font-mono text-xl font-bold tabular-nums ${
+                  dir="ltr"
+                  className={`mt-1 inline-block font-mono text-xl font-bold tabular-nums ${
                     activeResult.yearOneNetSavings > 0 ? 'text-savings' : 'text-alert'
                   }`}
                 >
                   {activeResult.yearOneRoiPct !== null
                     ? `${activeResult.yearOneRoiPct > 0 ? '+' : ''}${activeResult.yearOneRoiPct}%`
-                    : 'Immediate'}
+                    : '100%+'}
                 </div>
-                <div className="mt-0.5 text-[11px] text-ink-muted">
-                  Net {formatMoney(Math.max(0, activeResult.yearOneNetSavings))} Yr 1
+                <div dir="ltr" className="mt-0.5 text-[11px] text-ink-muted">
+                  +{formatMoney(Math.max(0, activeResult.yearOneNetSavings))}
                 </div>
               </div>
             </div>
@@ -465,17 +480,17 @@ export default function MigrationRoiCalculator({ tools }: MigrationRoiCalculator
             {/* Interactive target selector table */}
             <div className="mt-6">
               <div className="text-xs font-semibold text-ink">
-                Compare all migration targets (click any row to switch report)
+                {copy.compareTargets}
               </div>
               <div className="mt-2 overflow-hidden rounded-md border border-line">
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full text-start text-xs">
                     <thead className="border-b border-line bg-slate-50 text-ink-muted">
                       <tr>
-                        <th className="px-3 py-2">Target platform</th>
-                        <th className="px-3 py-2 text-right">New bill</th>
-                        <th className="px-3 py-2 text-right">Yr-1 net</th>
-                        <th className="px-3 py-2 text-right">Payback</th>
+                        <th className="px-3 py-2 text-start">{calcCopy.colPlatform}</th>
+                        <th className="px-3 py-2 text-end">{calcCopy.colMonthly}</th>
+                        <th className="px-3 py-2 text-end">{copy.yearOneRoi}</th>
+                        <th className="px-3 py-2 text-end">{copy.breakEven}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-line">
@@ -495,24 +510,32 @@ export default function MigrationRoiCalculator({ tools }: MigrationRoiCalculator
                             }`}
                           >
                             <td className="px-3 py-2.5 text-ink">
-                              <span className="font-semibold">{row.tool.name}</span>
-                              <span className="ml-1.5 text-[11px] text-ink-muted">
-                                ({row.projectedTierName})
+                              <div className="flex flex-wrap items-baseline gap-1.5">
+                                <span className="font-semibold">{row.tool.name}</span>
+                                <span dir="ltr" className="text-[11px] text-ink-muted">
+                                  ({row.projectedTierName})
+                                </span>
+                              </div>
+                            </td>
+                            <td className="px-3 py-2.5 text-end font-mono tabular-nums text-ink">
+                              <span dir="ltr" className="inline-block">
+                                {formatMoney(row.projectedMonthlyCost)}/mo
                               </span>
                             </td>
-                            <td className="px-3 py-2.5 text-right font-mono tabular-nums text-ink">
-                              {formatMoney(row.projectedMonthlyCost)}/mo
-                            </td>
                             <td
-                              className={`px-3 py-2.5 text-right font-mono tabular-nums ${
+                              className={`px-3 py-2.5 text-end font-mono tabular-nums ${
                                 row.yearOneNetSavings > 0 ? 'text-savings' : 'text-alert'
                               }`}
                             >
-                              {row.yearOneNetSavings >= 0 ? '+' : '-'}
-                              {formatMoney(Math.abs(row.yearOneNetSavings))}
+                              <span dir="ltr" className="inline-block">
+                                {row.yearOneNetSavings >= 0 ? '+' : '-'}
+                                {formatMoney(Math.abs(row.yearOneNetSavings))}
+                              </span>
                             </td>
-                            <td className="px-3 py-2.5 text-right font-mono tabular-nums text-ink-muted">
-                              {row.paybackDays !== null ? `${row.paybackDays}d` : '—'}
+                            <td className="px-3 py-2.5 text-end font-mono tabular-nums text-ink-muted">
+                              <span dir="ltr" className="inline-block">
+                                {row.paybackDays !== null ? `${row.paybackDays}d` : '—'}
+                              </span>
                             </td>
                           </tr>
                         );
@@ -534,13 +557,13 @@ export default function MigrationRoiCalculator({ tools }: MigrationRoiCalculator
         <div className="flex flex-col justify-between gap-4 border-b border-line pb-4 lg:flex-row lg:items-center">
           <div>
             <div className="flex items-center gap-2">
-              <FileText className="h-4 w-4 text-accent" />
+              <FileText className="h-4 w-4 shrink-0 text-accent" />
               <h2 className="text-base font-semibold text-ink">
-                2. Ready-to-send CFO / Boss Migration Brief
+                {copy.step2Title}
               </h2>
             </div>
             <p className="mt-1 text-xs text-ink-muted">
-              Copy this verified business case directly into Slack, email, Notion, or print as a 1-page PDF approval brief.
+              {copy.step2Subtitle}
             </p>
           </div>
 
@@ -569,17 +592,17 @@ export default function MigrationRoiCalculator({ tools }: MigrationRoiCalculator
             <button
               type="button"
               onClick={handleCopyMemo}
-              className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-hover"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-hover"
             >
               {copiedReport ? (
                 <>
                   <Check className="h-3.5 w-3.5" />
-                  <span>Brief copied</span>
+                  <span>{copy.briefCopied}</span>
                 </>
               ) : (
                 <>
                   <Copy className="h-3.5 w-3.5" />
-                  <span>Copy brief</span>
+                  <span>{copy.copyBrief}</span>
                 </>
               )}
             </button>
@@ -587,33 +610,36 @@ export default function MigrationRoiCalculator({ tools }: MigrationRoiCalculator
             <button
               type="button"
               onClick={handlePrintPdf}
-              className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-slate-50"
             >
               <Printer className="h-3.5 w-3.5 text-ink-muted" />
-              <span>Print / PDF</span>
+              <span>{copy.printPdf}</span>
             </button>
 
             <button
               type="button"
               onClick={handleCopyLink}
-              className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-slate-50"
             >
               {copiedLink ? (
                 <>
                   <Check className="h-3.5 w-3.5 text-savings" />
-                  <span>Link copied</span>
+                  <span>{calcCopy.linkCopied}</span>
                 </>
               ) : (
                 <>
                   <Link2 className="h-3.5 w-3.5 text-ink-muted" />
-                  <span>Share link</span>
+                  <span>{copy.shareLink}</span>
                 </>
               )}
             </button>
           </div>
         </div>
 
-        <pre className="mt-4 overflow-x-auto whitespace-pre-wrap rounded-md border border-line bg-canvas p-4 font-mono text-xs leading-relaxed text-ink">
+        <pre
+          dir="ltr"
+          className="mt-4 overflow-x-auto whitespace-pre-wrap rounded-md border border-line bg-canvas p-4 font-mono text-xs leading-relaxed text-ink"
+        >
           {executiveMemo}
         </pre>
       </section>
