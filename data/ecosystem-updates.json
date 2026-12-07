@@ -1,6 +1,46 @@
 {
-  "updatedAt": "2026-11-30",
+  "updatedAt": "2026-12-07",
   "updates": [
+    {
+      "id": "drift-zapier-2026-12-07-221988",
+      "date": "2026-12-07",
+      "toolSlug": "zapier",
+      "toolName": "Zapier",
+      "type": "pricing-watch",
+      "title": "Pricing page change detected on Zapier",
+      "summary": "Automated pricing monitor spotted updated price/quota tokens on Zapier's official pricing page. Manual tier audit queued.",
+      "url": "https://zapier.com/pricing"
+    },
+    {
+      "id": "gh-windmill-labs-windmill-v1.903.1",
+      "date": "2026-12-07",
+      "toolSlug": "windmill",
+      "toolName": "Windmill",
+      "type": "release",
+      "title": "Windmill v1.903.1 released",
+      "summary": "1.903.1 (2026-12-07) Bug Fixes gate unix-only permission calls in sandbox rootfs cleanup (12964) (d257e60) read the cached nativets bundle from the cache file, not the job-dir link (12978) (3ae4830)",
+      "url": "https://github.com/windmill-labs/windmill/releases/tag/v1.903.1"
+    },
+    {
+      "id": "gh-n8n-io-n8n-n8n@3.4.5",
+      "date": "2026-12-07",
+      "toolSlug": "n8n-cloud",
+      "toolName": "n8n",
+      "type": "release",
+      "title": "n8n v3.4.5 released",
+      "summary": "3.4.5 (2026-12-07) Bug Fixes core: Count only declared outputs for Always Output Data (46362) (c1f8127) core: Point the Docker deployment notices to the one-line Docker install (46475) (1cd6e40) Fe...",
+      "url": "https://github.com/n8n-io/n8n/releases/tag/n8n%403.4.5"
+    },
+    {
+      "id": "gh-activepieces-activepieces-0.94.0-hotfix.1",
+      "date": "2026-12-01",
+      "toolSlug": "activepieces",
+      "toolName": "Activepieces",
+      "type": "release",
+      "title": "Activepieces 0.94.0-hotfix.1 released",
+      "summary": "No changes 📌 Upgrading a self-hosted instance? Review the Breaking Changes page for any actions required before you upgrade. Thanks ❤️ No contributors",
+      "url": "https://github.com/activepieces/activepieces/releases/tag/0.94.0-hotfix.1"
+    },
     {
       "id": "gh-windmill-labs-windmill-v1.893.0",
       "date": "2026-11-30",

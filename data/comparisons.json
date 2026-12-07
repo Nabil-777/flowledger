@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30",
+  "updatedAt": "2026-12-07",
   "featuredPairs": [
     [
       "zapier",
@@ -431,6 +431,64 @@
       ],
       "migrationNote": "Switching from Make's module credit model to Latenode's CPU-second billing means execution costs shift from counting steps to measuring exact runtime duration.",
       "updatedAt": "2026-11-30",
+      "source": "ai-synthesized"
+    },
+    "n8n-cloud-vs-latenode": {
+      "slug": "n8n-cloud-vs-latenode",
+      "toolA": "n8n-cloud",
+      "toolB": "latenode",
+      "headline": "n8n charges per full workflow execution; Latenode bills by runtime CPU seconds.",
+      "summary": "n8n Cloud offers fixed tiers billed per full workflow execution, making complex multi-step pipelines cost-effective. Latenode uses a CPU-second pay-as-you-go model with a free forever tier, but long-running tasks or slow APIs can rapidly accelerate runtime costs.",
+      "chooseAWhen": [
+        "You run complex multi-step workflows where step count should not impact cost",
+        "You require first-class LangChain AI agents, vector stores, and self-hosting options"
+      ],
+      "chooseBWhen": [
+        "You want a permanent free tier or pure pay-as-you-go CPU-second billing",
+        "You need a built-in headless browser node for scraping and JavaScript code copilot"
+      ],
+      "migrationNote": "Switching from n8n's execution-based model to Latenode's CPU-second billing requires auditing slow API calls and heavy headless browser tasks, which consume significantly more runtime.",
+      "updatedAt": "2026-12-07",
+      "source": "ai-synthesized"
+    },
+    "zapier-vs-gumloop": {
+      "slug": "zapier-vs-gumloop",
+      "toolA": "zapier",
+      "toolB": "gumloop",
+      "headline": "Zapier suits massive traditional app catalogs, whereas Gumloop prioritizes AI pipelines.",
+      "summary": "Zapier bills by successful action tasks starting at a free tier with step limits, scaling up to professional multi-tier pricing. Gumloop uses AI credits starting at a $37/mo Pro plan with an 8% orchestration fee and unlimited seats.",
+      "chooseAWhen": [
+        "You need access to a 7,000+ native app directory with minimal setup friction",
+        "Triggers, paths, and built-in filters that do not burn billable tasks fit your workflow",
+        "You require mature reliability, tables, interfaces, and enterprise compliance"
+      ],
+      "chooseBWhen": [
+        "You require AI-native visual workflows built for LLM and scraping pipelines",
+        "Unlimited seats on the $37/mo Pro plan are valuable for your team",
+        "You want to bring your own API keys to cut token markup"
+      ],
+      "migrationNote": "Moving from Zapier to Gumloop means shifting from action-based task billing to AI credit consumption with an 8% orchestration fee. Also note that Gumloop requires a credit card for its 14-day trial and lacks a permanent free tier.",
+      "updatedAt": "2026-12-07",
+      "source": "ai-synthesized"
+    },
+    "make-vs-gumloop": {
+      "slug": "make-vs-gumloop",
+      "toolA": "make",
+      "toolB": "gumloop",
+      "headline": "Make offers affordable module-based automation, while Gumloop bills for AI-heavy workflows.",
+      "summary": "Make charges per module execution starting at a free tier and low monthly plans, whereas Gumloop starts at $37/mo for 20,000 AI credits with an 8% orchestration fee. Make suits high-volume traditional branching, while Gumloop is built for LLM and scraping pipelines.",
+      "chooseAWhen": [
+        "You need standard multi-step integrations with over 2,000 available connectors.",
+        "You want a free tier starting at 1,000 credits per month.",
+        "You require low-cost scenario building typically 5x to 10x cheaper than Zapier."
+      ],
+      "chooseBWhen": [
+        "You are building AI-native workflows involving scraping, PDF parsing, and LLM chaining.",
+        "You need unlimited seats on the Pro plan.",
+        "You plan to bring your own API keys for models like OpenAI, Anthropic, or Gemini."
+      ],
+      "migrationNote": "Watch out for hidden credit consumption: Make burns credits on empty polling triggers and iterators, while Gumloop adds an 8% orchestration fee and overage charges on managed AI models.",
+      "updatedAt": "2026-12-07",
       "source": "ai-synthesized"
     }
   }
