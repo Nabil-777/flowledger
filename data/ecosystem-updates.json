@@ -1,6 +1,56 @@
 {
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-15",
   "updates": [
+    {
+      "id": "drift-lindy-2026-12-15-2d8484",
+      "date": "2026-12-15",
+      "toolSlug": "lindy",
+      "toolName": "Lindy",
+      "type": "pricing-watch",
+      "title": "Pricing page change detected on Lindy",
+      "summary": "Automated pricing monitor spotted updated price/quota tokens on Lindy's official pricing page. Manual tier audit queued.",
+      "url": "https://www.lindy.ai/pricing"
+    },
+    {
+      "id": "gh-windmill-labs-windmill-v1.909.0",
+      "date": "2026-12-15",
+      "toolSlug": "windmill",
+      "toolName": "Windmill",
+      "type": "release",
+      "title": "Windmill v1.909.0 released",
+      "summary": "1.909.0 (2026-12-15) Features edit a $res/$var job argument from its details drawer (13133) (c73b72e) let a role fork with data table rows via forkdata capability (13144) (5137adb) resource type an...",
+      "url": "https://github.com/windmill-labs/windmill/releases/tag/v1.909.0"
+    },
+    {
+      "id": "gh-activepieces-activepieces-0.95.0",
+      "date": "2026-12-14",
+      "toolSlug": "activepieces",
+      "toolName": "Activepieces",
+      "type": "release",
+      "title": "Activepieces 0.95.0 released",
+      "summary": "Activepieces 0.95.0 docks the AI chat beside every page. Admins get an Account settings page, several verified email domains and a SAML on/off switch. 157 pieces get clearer step settings, and Gmai...",
+      "url": "https://github.com/activepieces/activepieces/releases/tag/0.95.0"
+    },
+    {
+      "id": "gh-n8n-io-n8n-n8n@3.5.8",
+      "date": "2026-12-14",
+      "toolSlug": "n8n-cloud",
+      "toolName": "n8n",
+      "type": "release",
+      "title": "n8n v3.5.8 released",
+      "summary": "3.5.8 (2026-12-14) Bug Fixes core: Hide headers used by built-in authentication in resume output of the Wait node (47197) (52e01e4) core: Let the verified Brave Search package install again (47296)...",
+      "url": "https://github.com/n8n-io/n8n/releases/tag/n8n%403.5.8"
+    },
+    {
+      "id": "gh-langgenius-dify-1.21.0",
+      "date": "2026-12-11",
+      "toolSlug": "dify",
+      "toolName": "Dify",
+      "type": "release",
+      "title": "Dify 1.21.0 released",
+      "summary": "Dify 1.21.0 opens your workspace to personal agents, external A2A agents, and tighter Agent guardrails. Connect MCP hosts directly to Dify's OpenAPI endpoints, export app and Agent logs as CSV, and...",
+      "url": "https://github.com/langgenius/dify/releases/tag/1.21.0"
+    },
     {
       "id": "drift-zapier-2026-12-07-221988",
       "date": "2026-12-07",

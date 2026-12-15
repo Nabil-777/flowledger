@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-15",
   "tools": [
     {
       "slug": "zapier",
@@ -290,13 +290,13 @@
       "hiddenCatch": "Pricing is invoiced in EUR (€20–€60+); USD estimates fluctuate slightly with FX rates, and each sub-workflow trigger counts if called independently.",
       "github": {
         "repo": "n8n-io/n8n",
-        "stars": 213415,
-        "forks": 61777,
-        "openIssues": 1350,
-        "latestRelease": "n8n@3.4.5",
-        "latestReleaseDate": "2026-12-07",
+        "stars": 214186,
+        "forks": 61867,
+        "openIssues": 1203,
+        "latestRelease": "n8n@3.5.8",
+        "latestReleaseDate": "2026-12-14",
         "license": "NOASSERTION",
-        "syncedAt": "2026-12-07"
+        "syncedAt": "2026-12-15"
       }
     },
     {
@@ -374,13 +374,13 @@
       "hiddenCatch": "Budget 1–2 hours upfront for Docker/HTTPS setup and occasional upgrades; LLM API costs are still billed separately by OpenAI/Anthropic/Google.",
       "github": {
         "repo": "n8n-io/n8n",
-        "stars": 213415,
-        "forks": 61777,
-        "openIssues": 1350,
-        "latestRelease": "n8n@3.4.5",
-        "latestReleaseDate": "2026-12-07",
+        "stars": 214186,
+        "forks": 61867,
+        "openIssues": 1203,
+        "latestRelease": "n8n@3.5.8",
+        "latestReleaseDate": "2026-12-14",
         "license": "NOASSERTION",
-        "syncedAt": "2026-12-07"
+        "syncedAt": "2026-12-15"
       }
     },
     {
@@ -457,13 +457,13 @@
       "hiddenCatch": "Team tier jumps from $20 to $200/mo primarily for multi-seat collaboration & SSO; solo builders scaling past 10k credits often move to MIT self-hosting.",
       "github": {
         "repo": "activepieces/activepieces",
-        "stars": 25942,
-        "forks": 4614,
-        "openIssues": 917,
-        "latestRelease": "0.94.0-hotfix.1",
-        "latestReleaseDate": "2026-12-01",
+        "stars": 26104,
+        "forks": 4677,
+        "openIssues": 937,
+        "latestRelease": "0.95.0",
+        "latestReleaseDate": "2026-12-14",
         "license": "NOASSERTION",
-        "syncedAt": "2026-12-07"
+        "syncedAt": "2026-12-15"
       }
     },
     {
@@ -769,13 +769,13 @@
       "hiddenCatch": "Free tier is strictly for development and testing; shipping multi-user production workflows jumps straight to the $99–$150/mo Startup plan.",
       "github": {
         "repo": "PipedreamHQ/pipedream",
-        "stars": 11808,
-        "forks": 5923,
-        "openIssues": 4898,
+        "stars": 11816,
+        "forks": 5933,
+        "openIssues": 4960,
         "latestRelease": null,
         "latestReleaseDate": null,
         "license": "NOASSERTION",
-        "syncedAt": "2026-12-07"
+        "syncedAt": "2026-12-15"
       }
     },
     {
@@ -930,13 +930,13 @@
       "hiddenCatch": "Dify Cloud's Sandbox is 200 lifetime credits (not monthly); for high-volume workflows, Docker self-hosting on a $12/mo VPS is the practical path.",
       "github": {
         "repo": "langgenius/dify",
-        "stars": 162595,
-        "forks": 25705,
-        "openIssues": 1407,
-        "latestRelease": "1.20.0",
-        "latestReleaseDate": "2026-11-18",
+        "stars": 163084,
+        "forks": 25822,
+        "openIssues": 1532,
+        "latestRelease": "1.21.0",
+        "latestReleaseDate": "2026-12-11",
         "license": "NOASSERTION",
-        "syncedAt": "2026-12-07"
+        "syncedAt": "2026-12-15"
       }
     },
     {
@@ -1012,13 +1012,13 @@
       "hiddenCatch": "If your team does not write Python or TypeScript, Windmill will feel like an IDE; stick to Make or n8n for no-code SaaS gluing.",
       "github": {
         "repo": "windmill-labs/windmill",
-        "stars": 19014,
-        "forks": 1191,
-        "openIssues": 854,
-        "latestRelease": "v1.903.1",
-        "latestReleaseDate": "2026-12-07",
+        "stars": 19108,
+        "forks": 1198,
+        "openIssues": 859,
+        "latestRelease": "v1.909.0",
+        "latestReleaseDate": "2026-12-15",
         "license": "NOASSERTION",
-        "syncedAt": "2026-12-07"
+        "syncedAt": "2026-12-15"
       }
     }
   ]

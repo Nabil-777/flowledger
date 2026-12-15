@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-15",
   "featuredPairs": [
     [
       "zapier",
@@ -489,6 +489,44 @@
       ],
       "migrationNote": "Watch out for hidden credit consumption: Make burns credits on empty polling triggers and iterators, while Gumloop adds an 8% orchestration fee and overage charges on managed AI models.",
       "updatedAt": "2026-12-07",
+      "source": "ai-synthesized"
+    },
+    "gumloop-vs-lindy": {
+      "slug": "gumloop-vs-lindy",
+      "toolA": "gumloop",
+      "toolB": "lindy",
+      "headline": "Gumloop offers unlimited seats on a usage-heavy visual canvas, whereas Lindy charges seat-based pricing for autonomous agents.",
+      "summary": "Gumloop bills via AI Credits starting at $37/month for Pro with unlimited seats, plus an 8% orchestration fee and overages at $0.005/credit. Lindy uses seat-based shared credit pools ranging from $29.99/month for 3,000 credits to $199.99/month for 35,000 credits, with top-ups at $10 per 1,000 credits.",
+      "chooseAWhen": [
+        "You need unlimited team seats under a single $37/mo Pro plan",
+        "Your workflows require purpose-built visual nodes for scraping, PDF parsing, and multi-model chaining",
+        "You want to utilize Bring-Your-Own API keys to cut token markup"
+      ],
+      "chooseBWhen": [
+        "You require autonomous AI workplace agents for email, meetings, and ops",
+        "You prefer natural-language agent creation over wiring visual nodes",
+        "You need out-of-the-box phone/voice agents and meeting recorders with built-in human-in-the-loop approvals"
+      ],
+      "migrationNote": "Switching from Gumloop's developer-focused data pipelines to Lindy's autonomous agents means shifting from usage-heavy orchestration fees to seat-based shared credit pools with variable reasoning loop burn rates.",
+      "updatedAt": "2026-12-15",
+      "source": "ai-synthesized"
+    },
+    "zapier-vs-lindy": {
+      "slug": "zapier-vs-lindy",
+      "toolA": "zapier",
+      "toolB": "lindy",
+      "headline": "Zapier suits deterministic multi-step workflows, while Lindy powers autonomous AI agents.",
+      "summary": "Zapier bills per successful action step across 7,000+ connectors with predictable task-based pricing, though multi-step rules require paid plans. Lindy bills per agent credit on seat-based pools for AI tasks, making it ideal for natural-language agents but variable and costly for high-volume deterministic syncing.",
+      "chooseAWhen": [
+        "You need deterministic multi-step automation across a 7,000+ app directory",
+        "Your workflows require high-volume data movement without variable AI credit burn"
+      ],
+      "chooseBWhen": [
+        "You want to build autonomous AI workplace agents using natural-language descriptions",
+        "You need built-in human-in-the-loop approval, phone/voice agents, and meeting recorders"
+      ],
+      "migrationNote": "Do not use Lindy autonomous agent credit pools for deterministic webhook syncing. When migrating, map long multi-step Zapier workflows carefully to avoid unexpected AI credit burn or high step-count task inflation.",
+      "updatedAt": "2026-12-15",
       "source": "ai-synthesized"
     }
   }
