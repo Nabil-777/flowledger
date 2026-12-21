@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-21",
   "snapshots": {
     "zapier": {
       "url": "https://zapier.com/pricing",
@@ -16,13 +16,16 @@
         "2,000 tasks"
       ],
       "jsRendered": false,
-      "checkedAt": "2026-12-15"
+      "checkedAt": "2026-12-21"
     },
     "n8n-cloud": {
       "url": "https://n8n.io/pricing/",
-      "hash": "95693ab8a9510d31",
-      "tokenCount": 5,
+      "hash": "8ee34b0e4cc2f9e7",
+      "tokenCount": 8,
       "sample": [
+        "€ 2",
+        "€ 5",
+        "€ 6",
         "1,000 executions",
         "10,000 operations",
         "800 credits",
@@ -30,7 +33,7 @@
         "8,900 executions"
       ],
       "jsRendered": false,
-      "checkedAt": "2026-12-15"
+      "checkedAt": "2026-12-21"
     },
     "activepieces": {
       "url": "https://www.activepieces.com/pricing",
@@ -47,7 +50,7 @@
         "$200/mo"
       ],
       "jsRendered": false,
-      "checkedAt": "2026-12-15"
+      "checkedAt": "2026-12-21"
     },
     "latenode": {
       "url": "https://latenode.com/pricing",
@@ -64,7 +67,7 @@
         "$0.00007"
       ],
       "jsRendered": false,
-      "checkedAt": "2026-12-15"
+      "checkedAt": "2026-12-21"
     },
     "pabbly-connect": {
       "url": "https://www.pabbly.com/connect/pricing/",
@@ -88,7 +91,7 @@
       "hash": "44557bb00e996149",
       "tokenCount": 1,
       "jsRendered": true,
-      "checkedAt": "2026-12-15"
+      "checkedAt": "2026-12-21"
     },
     "pipedream": {
       "url": "https://pipedream.com/pricing",
@@ -105,24 +108,24 @@
         "$2"
       ],
       "jsRendered": false,
-      "checkedAt": "2026-12-15"
+      "checkedAt": "2026-12-21"
     },
     "lindy": {
       "url": "https://www.lindy.ai/pricing",
-      "hash": "2d84844bef03d62e",
-      "tokenCount": 53,
+      "hash": "46a347bc8330a578",
+      "tokenCount": 51,
       "sample": [
         "$50",
         "$ 0",
         "$50",
-        "$ 29.99 /mo",
-        "3,000 credits",
-        "3,000 credits",
-        "$29.99",
-        "4,000 credits"
+        "$ 49.99 /mo",
+        "5,000 credits",
+        "5,000 credits",
+        "$49.99",
+        "6,000 credits"
       ],
       "jsRendered": false,
-      "checkedAt": "2026-12-15"
+      "checkedAt": "2026-12-21"
     },
     "dify": {
       "url": "https://dify.ai/pricing",
@@ -133,7 +136,7 @@
         "$1590"
       ],
       "jsRendered": false,
-      "checkedAt": "2026-12-15"
+      "checkedAt": "2026-12-21"
     },
     "windmill": {
       "url": "https://www.windmill.dev/pricing",
@@ -150,7 +153,7 @@
         "$ 50 / mo"
       ],
       "jsRendered": false,
-      "checkedAt": "2026-12-15"
+      "checkedAt": "2026-12-21"
     }
   }
 }

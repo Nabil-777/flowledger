@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-21",
   "featuredPairs": [
     [
       "zapier",
@@ -527,6 +527,46 @@
       ],
       "migrationNote": "Do not use Lindy autonomous agent credit pools for deterministic webhook syncing. When migrating, map long multi-step Zapier workflows carefully to avoid unexpected AI credit burn or high step-count task inflation.",
       "updatedAt": "2026-12-15",
+      "source": "ai-synthesized"
+    },
+    "gumloop-vs-dify": {
+      "slug": "gumloop-vs-dify",
+      "toolA": "gumloop",
+      "toolB": "dify",
+      "headline": "Gumloop offers usage-based web scraping with unlimited seats, while Dify provides open-source RAG and agent studios.",
+      "summary": "Gumloop bills via AI Credits starting at $37/mo with an 8% orchestration fee and requires a credit card for its 14-day Pro trial. Dify uses workspace message credits on cloud tiers ($59/mo Pro, $159/mo Team) alongside a free Docker self-hosted option requiring BYO API keys.",
+      "chooseAWhen": [
+        "You need built-in web scraping, PDF parsing, and multi-model chaining pipelines.",
+        "Your team benefits from unlimited seats included on the $37/mo Pro plan.",
+        "You want to utilize Gumloop's 100+ native integrations and 35+ LLMs."
+      ],
+      "chooseBWhen": [
+        "You require an open-source RAG knowledge base and agent workflow studio.",
+        "You want the option to self-host for free via Docker on your own VPS.",
+        "You need clean API or widget exports to ship AI apps directly to end users."
+      ],
+      "migrationNote": "Switching from Gumloop's managed credits to Dify requires moving to self-hosted Docker and supplying your own LLM API keys. Be aware that Dify Cloud's Sandbox is strictly 200 lifetime credits rather than monthly.",
+      "updatedAt": "2026-12-21",
+      "source": "ai-synthesized"
+    },
+    "n8n-cloud-vs-lindy": {
+      "slug": "n8n-cloud-vs-lindy",
+      "toolA": "n8n-cloud",
+      "toolB": "lindy",
+      "headline": "n8n Cloud offers predictable execution pricing, while Lindy charges for variable AI credit pools.",
+      "summary": "n8n Cloud bills per full workflow execution starting at $22/mo for 2.5K runs, making multi-step automation cost-effective. Lindy utilizes seat-based shared credit pools starting at $29.99/mo for 3K credits, which vary heavily based on autonomous agent loops.",
+      "chooseAWhen": [
+        "You build deterministic multi-step workflows where execution count matters more than sub-tasks",
+        "You require self-hosting options via Docker under a fair-code license",
+        "You want JS and Python code nodes with native LangChain AI agent integration"
+      ],
+      "chooseBWhen": [
+        "You need natural-language agent creation for autonomous email, meeting, and voice tasks",
+        "You require built-in human-in-the-loop approvals for sensitive communications",
+        "You want access to 3,000+ integrations out of the box via a proprietary SaaS platform"
+      ],
+      "migrationNote": "Do not use Lindy's autonomous agent credit pool for deterministic webhook syncing due to variable credit burn; pair Lindy with n8n for bulk triggers instead.",
+      "updatedAt": "2026-12-21",
       "source": "ai-synthesized"
     }
   }

@@ -1,6 +1,46 @@
 {
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-21",
   "updates": [
+    {
+      "id": "drift-lindy-2026-12-21-46a347",
+      "date": "2026-12-21",
+      "toolSlug": "lindy",
+      "toolName": "Lindy",
+      "type": "pricing-watch",
+      "title": "Pricing page change detected on Lindy",
+      "summary": "Automated pricing monitor spotted updated price/quota tokens on Lindy's official pricing page. Manual tier audit queued.",
+      "url": "https://www.lindy.ai/pricing"
+    },
+    {
+      "id": "drift-n8n-cloud-2026-12-21-8ee34b",
+      "date": "2026-12-21",
+      "toolSlug": "n8n-cloud",
+      "toolName": "n8n Cloud",
+      "type": "pricing-watch",
+      "title": "Pricing page change detected on n8n Cloud",
+      "summary": "Automated pricing monitor spotted updated price/quota tokens on n8n Cloud's official pricing page. Manual tier audit queued.",
+      "url": "https://n8n.io/pricing/"
+    },
+    {
+      "id": "gh-windmill-labs-windmill-v1.918.0",
+      "date": "2026-12-21",
+      "toolSlug": "windmill",
+      "toolName": "Windmill",
+      "type": "release",
+      "title": "Windmill v1.918.0 released",
+      "summary": "1.918.0 (2026-12-21) Features make integrations easier to find in the flow step picker (13289) (4dc8ca0) Slack Socket Mode for instances Slack cannot reach (13353) (ed7e7c5) Bug Fixes apply token p...",
+      "url": "https://github.com/windmill-labs/windmill/releases/tag/v1.918.0"
+    },
+    {
+      "id": "gh-n8n-io-n8n-n8n@3.6.8",
+      "date": "2026-12-18",
+      "toolSlug": "n8n-cloud",
+      "toolName": "n8n",
+      "type": "release",
+      "title": "n8n v3.6.8 released",
+      "summary": "3.6.8 (2026-12-18) Bug Fixes Formstack Trigger Node: Register webhooks with a handshake key (48135) (1453f24) Docker images now ship Node.js 26.15.1.",
+      "url": "https://github.com/n8n-io/n8n/releases/tag/n8n%403.6.8"
+    },
     {
       "id": "drift-lindy-2026-12-15-2d8484",
       "date": "2026-12-15",
