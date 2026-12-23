@@ -1,56 +1,73 @@
-# SaaSBurn — Workflow Automation & AI Agent Pricing Ledger
+# FlowLedger — Workflow Automation & AI Agent Pricing Ledger
 
-Programmatic SEO comparison engine + live interactive billing-unit calculator built with **Astro, React, and Tailwind CSS** on a **$0/month free-tier stack**.
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-flowledger.vercel.app-00BABC?style=flat&logo=vercel&logoColor=white)](https://flowledger.vercel.app)
+[![Weekly Sync CI](https://github.com/Nabil-777/flowledger/actions/workflows/weekly-sync.yml/badge.svg)](https://github.com/Nabil-777/flowledger/actions/workflows/weekly-sync.yml)
+[![Astro](https://img.shields.io/badge/Astro-7-BC52EE?logo=astro&logoColor=white)](https://astro.build/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-00BABC.svg)](LICENSE)
 
-## Architecture
+Interactive **workflow automation & AI agent cost calculator** and **programmatic comparison engine** (live as **SaaSBurn** at [flowledger.vercel.app](https://flowledger.vercel.app)). Built with **Astro**, **React 19**, **TypeScript**, **Tailwind CSS v4**, and **Zod** validation to compare real monthly platform invoices alongside OpenAI, Claude, Gemini, and DeepSeek API token bills across **12 automation platforms** using exact vendor billing math.
 
-- **Single source of truth (`data/tools.json`):** Models 12 workflow & AI agent platforms (Zapier, Make, n8n Cloud, n8n Self-Hosted, Activepieces, Latenode, Pabbly Connect, Gumloop, Pipedream, Lindy, Dify, Windmill) with exact billing units (`per_action_task`, `per_module_credit`, `per_workflow_execution`, `per_cpu_second`, `self_hosted_vps`, `per_compute_credit`, `per_ai_credit`).
-- **Programmatic SEO pages (~60 static routes):**
-  - `/` — Interactive 12-platform Cost Ledger with live proportional cost bars & expandable math breakdowns
-  - `/tools/[slug]` — Individual pricing breakdowns, hidden catches, capabilities & GitHub telemetry
-  - `/compare/[a]-vs-[b]` — 30 high-intent head-to-head pages with interactive 2-tool duel calculators & `FAQPage` JSON-LD
-  - `/alternatives/[slug]` — Dynamic "Best [Tool] Alternatives" pages ranked by real monthly cost savings
-  - `/updates` — Automated GitHub release & vendor pricing drift feed
-  - `/methodology` — Transparent calculation formulas & FTC affiliate disclosure
-- **Automated weekly content pipeline (`.github/workflows/weekly-sync.yml`):**
-  1. `npm run sync:github` — Fetches live GitHub stars, forks, and latest releases via public REST API ($0).
-  2. `npm run sync:pricing` — Monitors official vendor pricing pages for text/price drift via SHA-256 hashing ($0).
-  3. `npm run sync:ai` — Optionally uses a free-tier `GEMINI_API_KEY` to synthesize grounded comparison verdicts for new matchups (max 3/week).
-  4. `npm run validate && npm test` — Blocks bad automated runs before commit/deploy.
+![FlowLedger Interactive Cost Calculator](docs/screenshots/hero.png)
+
+---
+
+## Architecture & Automated Data Pipeline
+
+```mermaid
+flowchart LR
+    Cron["GitHub Actions Cron\n(weekly-sync.yml)"] --> GH["sync:github\n(Stars, Forks & Releases)"]
+    Cron --> Drift["sync:pricing\n(SHA-256 Vendor Drift Check)"]
+    Cron --> AI["sync:ai\n(Grounded Comparison Verdicts)"]
+    GH & Drift & AI --> Data[("data/tools.json\nSingle Source of Truth")]
+    Data --> Val["Zod Schema Validation\n& Unit Tests (tsx --test)"]
+    Val --> Astro["Astro Static Build\n(~60 Programmatic Pages + JSON-LD)"]
+    Astro --> Vercel["Vercel Edge CDN\n(flowledger.vercel.app)"]
+```
+
+---
+
+## Key Engineering Features
+
+- **Exact Multi-Model Billing Engine (`data/tools.json`):** Models 12 workflow & AI platforms (Zapier, Make, n8n Cloud, n8n Self-Hosted, Activepieces, Latenode, Pabbly Connect, Gumloop, Pipedream, Lindy, Dify, Windmill) across 7 distinct billing units (`per_action_task`, `per_module_credit`, `per_workflow_execution`, `per_cpu_second`, `self_hosted_vps`, `per_compute_credit`, `per_ai_credit`).
+- **Interactive React 19 Ledger + Shareable Scenarios:** Adjust monthly workflow volume, step depth, billing cycle, self-hosted ops overhead, and LLM token spend with proportional savings bars, expandable invoice math, and URL-encoded scenario sharing.
+- **Programmatic Architecture (~60 Static Routes + i18n):**
+  - `/` — Interactive 12-platform Cost Ledger & ROI estimator (EN / FR / DE / ES / AR)
+  - `/tools/[slug]` — Platform billing breakdowns, hidden pricing catches, capabilities & GitHub telemetry
+  - `/compare/[a]-vs-[b]` — 30 head-to-head duel pages with 2-tool calculators & `FAQPage` JSON-LD
+  - `/alternatives/[slug]` — Ranked cost-saving alternatives per platform
+  - `/updates` — Automated GitHub release & vendor pricing drift radar
+  - `/methodology` — Transparent billing formulas & calculation assumptions
+- **Zero-Cost Automated Freshness Pipeline:** Weekly GitHub Actions workflow syncs live GitHub telemetry, hashes vendor pricing pages for drift detection, validates everything against strict Zod schemas, and runs automated tests before committing updates.
+
+---
 
 ## Local Development
 
 ```bash
+# Install dependencies
 npm install
+
+# Start Astro dev server
 npm run dev
 ```
 
-## Run Automation Pipeline Manually
+### Data Sync, Validation & Testing
 
 ```bash
+# Run automated telemetry & pricing checks
 npm run sync:github
 npm run sync:pricing
-# Optional: GEMINI_API_KEY=your_key npm run sync:ai
+
+# Validate Zod schemas, run tests, and build static site
 npm run validate
 npm test
 npm run build
 ```
 
-## Launch Checklist ($10 Domain + $0/mo Hosting)
+---
 
-1. **Customize Brand & Affiliate Links:**
-   - Edit `src/config/site.ts` (update `name`, `url`, and `selfHostPartner.url` with your Hostinger/Railway/DigitalOcean affiliate link).
-   - Update `affiliateUrl` inside `data/tools.json` once approved for recurring partner programs:
-     - **Make:** PartnerStack (20% recurring)
-     - **n8n Cloud:** n8n Affiliate Program (30% recurring)
-     - **Latenode:** FirstPromoter (25–30% recurring)
-     - **Pabbly Connect:** Pabbly Affiliates (30% recurring)
-     - **Lindy:** Lindy Affiliate Program (20% recurring)
-     - **VPS Hosting (for n8n/Activepieces/Dify/Windmill self-hosting):** Hostinger / DigitalOcean / Railway
-   - Update `site` in `astro.config.mjs` and `Sitemap:` in `public/robots.txt` to your custom domain.
-2. **Deploy for $0:**
-   - Push to GitHub and connect the repo to **Cloudflare Pages** or **Vercel** (build command: `npm run build`, output directory: `dist`).
-   - Add `GEMINI_API_KEY` (free from Google AI Studio) to GitHub Repo → Settings → Secrets → Actions to activate weekly AI verdict synthesis.
-3. **Submit & Distribute:**
-   - Verify your domain in **Google Search Console** and submit `https://yourdomain.com/sitemap-index.xml`.
-   - Share your interactive calculator (`Zapier vs Make vs n8n exact math`) organically in r/n8n, r/automation, r/SaaS, and X to earn initial links and traffic.
+## License
+
+MIT © [Nabil Baghoughi](https://github.com/Nabil-777)
