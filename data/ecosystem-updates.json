@@ -1,6 +1,46 @@
 {
-  "updatedAt": "2026-12-21",
+  "updatedAt": "2026-12-28",
   "updates": [
+    {
+      "id": "drift-latenode-2026-12-28-8f2801",
+      "date": "2026-12-28",
+      "toolSlug": "latenode",
+      "toolName": "Latenode",
+      "type": "pricing-watch",
+      "title": "Pricing page change detected on Latenode",
+      "summary": "Automated pricing monitor spotted updated price/quota tokens on Latenode's official pricing page. Manual tier audit queued.",
+      "url": "https://latenode.com/pricing"
+    },
+    {
+      "id": "gh-windmill-labs-windmill-v1.921.2",
+      "date": "2026-12-26",
+      "toolSlug": "windmill",
+      "toolName": "Windmill",
+      "type": "release",
+      "title": "Windmill v1.921.2 released",
+      "summary": "1.921.2 (2026-12-26) Bug Fixes drop R's graphics recommends and node's unused headers from the images (13453) (77ece9e) python-client: only return None from getstate when the state is not found (13...",
+      "url": "https://github.com/windmill-labs/windmill/releases/tag/v1.921.2"
+    },
+    {
+      "id": "gh-langgenius-dify-1.21.1",
+      "date": "2026-12-25",
+      "toolSlug": "dify",
+      "toolName": "Dify",
+      "type": "release",
+      "title": "Dify 1.21.1 released",
+      "summary": "Dify 1.21.1 lets you build and test apps from Claude Code or Codex and choose what each connected MCP agent can access. Point and Talk turns a spoken or typed request into edits on your workflow ca...",
+      "url": "https://github.com/langgenius/dify/releases/tag/1.21.1"
+    },
+    {
+      "id": "gh-n8n-io-n8n-n8n@3.7.6",
+      "date": "2026-12-24",
+      "toolSlug": "n8n-cloud",
+      "toolName": "n8n",
+      "type": "release",
+      "title": "n8n v3.7.6 released",
+      "summary": "3.7.6 (2026-12-24) Bug Fixes core: Name the n8n version when a promotion branch has no manifest.json (48495) (5436579) core: Remove SSO project access when the project roles claim is missing (48595...",
+      "url": "https://github.com/n8n-io/n8n/releases/tag/n8n%403.7.6"
+    },
     {
       "id": "drift-lindy-2026-12-21-46a347",
       "date": "2026-12-21",

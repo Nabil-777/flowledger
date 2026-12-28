@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21",
+  "updatedAt": "2026-12-28",
   "featuredPairs": [
     [
       "zapier",
@@ -567,6 +567,62 @@
       ],
       "migrationNote": "Do not use Lindy's autonomous agent credit pool for deterministic webhook syncing due to variable credit burn; pair Lindy with n8n for bulk triggers instead.",
       "updatedAt": "2026-12-21",
+      "source": "ai-synthesized"
+    },
+    "zapier-vs-pipedream": {
+      "slug": "zapier-vs-pipedream",
+      "toolA": "zapier",
+      "toolB": "pipedream",
+      "headline": "Zapier bills by task for no-code simplicity, while Pipedream charges by compute credits for developer-first code.",
+      "summary": "Zapier uses per-action task billing across 7,000+ apps, making multi-step workflows expensive at scale. Pipedream bills by serverless compute credits starting at $99/mo annual, offering developer control and custom code over 2,500+ APIs.",
+      "chooseAWhen": [
+        "You need a massive 7,000+ native app directory with zero-code setup friction",
+        "Your workflows rely on filters and triggers that do not consume billable tasks"
+      ],
+      "chooseBWhen": [
+        "You require real code execution with access to npm/PyPI libraries and APIs",
+        "You are building multi-tenant AI agents using Pipedream Connect and MCP infrastructure"
+      ],
+      "migrationNote": "Switching from Zapier's per-action model to Pipedream's compute-credit billing requires accounting for serverless execution time rather than step counts, and noting that Pipedream's free tier is strictly for dev/test.",
+      "updatedAt": "2026-12-28",
+      "source": "ai-synthesized"
+    },
+    "make-vs-pipedream": {
+      "slug": "make-vs-pipedream",
+      "toolA": "make",
+      "toolB": "pipedream",
+      "headline": "Make offers affordable visual automation, while Pipedream targets developer-first code integrations.",
+      "summary": "Make bills per module credit with entry plans starting at $9/mo, making it cost-effective for multi-step visual workflows. Pipedream bills per compute credit with its Startup plan at $99/mo annually, optimized for developers writing Node.js or Python.",
+      "chooseAWhen": [
+        "You prefer a visual branching scenario builder over writing code",
+        "You need low-cost multi-step automation starting at $9/mo billed annually"
+      ],
+      "chooseBWhen": [
+        "You are a developer needing native JavaScript, Python, and npm/PyPI support",
+        "You require pre-authenticated OAuth APIs and Connect SDK for AI agents"
+      ],
+      "migrationNote": "Moving from Make to Pipedream shifts you from paying per module execution to paying for 30-second serverless compute blocks. Conversely, moving to Make requires adapting custom code into visual modules, noting that polling triggers and iterators consume credits on every check or item.",
+      "updatedAt": "2026-12-28",
+      "source": "ai-synthesized"
+    },
+    "n8n-cloud-vs-pipedream": {
+      "slug": "n8n-cloud-vs-pipedream",
+      "toolA": "n8n-cloud",
+      "toolB": "pipedream",
+      "headline": "n8n charges per execution while Pipedream charges per compute credit; choose based on workflow complexity versus integration depth.",
+      "summary": "n8n Cloud bills per complete workflow execution using a Sustainable Use License and offers self-hosting, while Pipedream bills per compute credit for developer-first API integrations without self-hosting. n8n rewards multi-step workflows since adding steps costs nothing, whereas Pipedream focuses heavily on pre-authenticated OAuth APIs and an open-source component registry.",
+      "chooseAWhen": [
+        "You want to self-host via Docker or prefer billing per full workflow execution regardless of step count",
+        "You need first-class LangChain AI Agent nodes, memory, and vector stores",
+        "You want lower starting paid tiers starting around $22 to $26 monthly"
+      ],
+      "chooseBWhen": [
+        "You require access to 2,500+ pre-authenticated OAuth APIs and full npm or PyPI support",
+        "You are building multi-tenant AI agents using Pipedream Connect and MCP infrastructure",
+        "You need a free developer and testing tier before jumping to the Startup plan"
+      ],
+      "migrationNote": "Watch out for EUR vs USD currency fluctuations and invoicing on n8n, and remember that Pipedream's free tier is strictly for testing, meaning production use immediately forces the higher Startup pricing tier.",
+      "updatedAt": "2026-12-28",
       "source": "ai-synthesized"
     }
   }
